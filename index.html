@@ -433,6 +433,8 @@ body:has(.rw) #kBars{display:none!important}
     <div id="imCfBox">
     <div class="vrow"><input class="hsin" type="text" id="imCfUrl" aria-label="Cloudflare Worker címe" placeholder="A képgeneráló Worker címe (https://...workers.dev)" autocomplete="off" autocapitalize="off" spellcheck="false"></div>
     <div class="vrow"><input class="hsin" type="password" id="imCfKey" aria-label="Worker kulcs" placeholder="Worker kulcs (az IMG_KEY titkos érték)" autocomplete="off" spellcheck="false"></div>
+    <div class="vrow"><button class="reset" id="imCfSave" type="button">Mentés</button><button class="reset" id="imCfTest" type="button">Kapcsolat próbája</button><button class="reset" id="imCfDel" type="button">Törlés</button></div>
+    <p class="msg" id="imCfMsg" role="status"></p>
     <div class="vrow"><select id="imCfm" aria-label="Cloudflare modell"><option value="flux-2-klein-4b">Modell: FLUX.2 klein 4B (ajánlott)</option><option value="flux-1-schnell">Modell: FLUX.1 schnell (négyzet alakú kép)</option><option value="flux-2-dev">Modell: FLUX.2 dev</option></select></div>
     </div>
     <div class="vrow"><input class="hsin" type="text" id="imStyle" aria-label="Stílus megjegyzés" placeholder="Stílus megjegyzés a Gemininek (nem kötelező), pl. több szín, kevesebb részlet" autocomplete="off" spellcheck="false"></div>
@@ -6412,7 +6414,7 @@ function imQHint(m){m=String(m||'');return /neuron|allocation|4006/i.test(m)?' A
 window.imMsgHook=null;
 async function imRun(auto,ui){if(IMR.run||!isAdm())return;ui=ui||{msg:function(){},bar:function(){},stat:function(){}};
   if(!auto){var dq=imDay();if(dq.q){dq.q=0;imDaySet(dq);}}
-  var cfg=imCfg(),key=imHasKey()?'cf':'';if(!key){ui.msg('A képekhez add meg a Cloudflare Worker címét és a kulcsot.');return;}
+  var cfg=imCfg(),key=imHasKey()?'cf':'';if(!key){ui.msg('A képekhez add meg a Worker címét és a kulcsot a Beállítások → Képek (admin) résznél, és nyomd meg a Mentés gombot.');return;}
   var room=imRoom(),c=imCands(),list=c.slice(0,Math.min(room,c.length));
   if(!c.length){ui.msg('Minden kártyához van kép.');return;}
   if(!list.length&&cfg.ok!=='1'&&!imDay().q){ui.msg('A 3 próbakép kész. Nézd át őket lent, és ha tetszenek, nyomd meg a „Jóváhagyom” gombot.');return;}
@@ -6443,7 +6445,27 @@ document.addEventListener('click',function(e){var b=e.target.closest&&e.target.c
 (function(){var box=document.getElementById('imBox');if(!box)return;
   var li=document.getElementById('imLim'),au=document.getElementById('imAuto'),st=document.getElementById('imStat'),go=document.getElementById('imGo'),sp=document.getElementById('imStop'),bar=document.getElementById('imBar'),ms=document.getElementById('imMsg');
   var cfg=imCfg();li.value=cfg.lim;au.value=cfg.auto;var cu=document.getElementById('imCfUrl'),ck=document.getElementById('imCfKey'),cm=document.getElementById('imCfm');cu.value=cfg.cfurl;ck.value=cfg.cfkey;cm.value=cfg.cfm;
-  cu.addEventListener('change',function(){imCfgSet('cfurl',cu.value.trim());});ck.addEventListener('change',function(){imCfgSet('cfkey',ck.value.trim());});cm.addEventListener('change',function(){imCfgSet('cfm',cm.value);});
+  var cmsg=document.getElementById('imCfMsg');
+  function cfUrl(v){v=String(v||'').trim().replace(/\s+/g,'');if(!v)return '';if(!/^https?:\/\//i.test(v))v='https://'+v;return v.replace(/\/+$/,'');}
+  function cfLine(){var c=imCfg();cmsg.textContent=(c.cfurl&&c.cfkey)?'✓ Mentve ezen a telefonon: '+c.cfurl.replace(/^https?:\/\//,'')+', kulcs: ••••'+c.cfkey.slice(-3)+'. Nem kerül a mentési kódba, az Excelbe és a felhőbe.':(c.cfurl||c.cfkey?'Hiányos: a cím és a kulcs is kell.':'Még nincs megadva Worker cím és kulcs.');}
+  function cfSave(){var u=cfUrl(cu.value),k=ck.value.trim();if(!u||!k){cmsg.textContent='Írd be a Worker címét és a kulcsot is, utána nyomd meg a Mentés gombot.';return false;}imCfgSet('cfurl',u);imCfgSet('cfkey',k);cu.value=u;ck.value='';ck.placeholder='Kulcs elmentve (••••'+k.slice(-3)+'). Új kulcsot ide írhatsz.';cfLine();return true;}
+  if(cfg.cfkey)ck.placeholder='Kulcs elmentve (••••'+cfg.cfkey.slice(-3)+'). Új kulcsot ide írhatsz.';cfLine();
+  document.getElementById('imCfSave').addEventListener('click',cfSave);
+  cu.addEventListener('change',function(){var v=cfUrl(cu.value);if(v){imCfgSet('cfurl',v);cu.value=v;cfLine();}});
+  document.getElementById('imCfDel').addEventListener('click',function(){imCfgSet('cfurl','');imCfgSet('cfkey','');cu.value='';ck.value='';ck.placeholder='Worker kulcs (az IMG_KEY titkos érték)';cfLine();cmsg.textContent='A Worker cím és a kulcs törölve erről a telefonról.';});
+  document.getElementById('imCfTest').addEventListener('click',async function(){var b=this;if(ck.value.trim()||cu.value.trim()){if(ck.value.trim()||!imCfg().cfkey){if(!cfSave())return;}else{var u0=cfUrl(cu.value);if(u0)imCfgSet('cfurl',u0);}}var c=imCfg();if(!c.cfurl||!c.cfkey){cmsg.textContent='Előbb add meg a Worker címét és a kulcsot.';return;}
+    b.disabled=true;cmsg.textContent='Próba...';
+    try{var r=await fetch(c.cfurl,{method:'GET'}),j=await r.json().catch(function(){return null;});
+      if(!j||j.ok!==true){cmsg.textContent='A cím elérhető, de nem a képgeneráló Worker válaszol. Ellenőrizd, hogy a kep-worker.js kódja van-e telepítve (Deploy).';}
+      else if(!j.ai){cmsg.textContent='A Worker fut, de hiányzik a Workers AI kötés. Cloudflare: Settings → Bindings → Add → Workers AI, a neve AI legyen.';}
+      else if(!j.key){cmsg.textContent='A Worker fut, de nincs IMG_KEY titkos érték. Cloudflare: Settings → Variables and Secrets → Add (Secret).';}
+      else{var r2=await fetch(c.cfurl,{method:'POST',headers:{'Content-Type':'application/json','X-Key':c.cfkey},body:'{}'});
+        if(r2.status===401)cmsg.textContent='A kulcs nem egyezik a Cloudflare-ben beállított IMG_KEY-vel. Írd be újra, karakterre pontosan.';
+        else if(r2.status===400)cmsg.textContent='✓ Minden rendben: a Worker elérhető, a kötés és a kulcs jó. Mehet a képgenerálás.';
+        else cmsg.textContent='A Worker válasza váratlan ('+r2.status+'). Próbáld újra később.';}
+    }catch(e){cmsg.textContent='Nem érem el a címet. Ellenőrizd a címet és az internetkapcsolatot.';}
+    b.disabled=false;});
+  cm.addEventListener('change',function(){imCfgSet('cfm',cm.value);});
   var sy=document.getElementById('imStyle'),gr=document.getElementById('imGrid'),ok=document.getElementById('imOk');sy.value=cfg.style||'';sy.addEventListener('change',function(){imCfgSet('style',sy.value.trim());});
   li.addEventListener('change',function(){imCfgSet('lim',li.value);stat();});au.addEventListener('change',function(){imCfgSet('auto',au.value);});
   function grid(){var ids=[];DATA.forEach(function(d){if(IM[d.id])ids.push(d);});if(imCfg().ok==='1')ids=ids.slice(-6);gr.innerHTML=ids.map(function(d){var lb=imLabel(d);return '<figure class="imgi"><img src="'+IM[d.id]+'" alt=""><figcaption>'+esc(plain(d.en))+(lb?' · '+esc(lb):'')+'</figcaption><button type="button" class="imre" data-id="'+d.id+'">↻ Új kép</button></figure>';}).join('');ok.hidden=!(imCfg().ok!=='1'&&ids.length>0);}
@@ -6483,7 +6505,7 @@ document.addEventListener('click',function(e){var b=e.target.closest&&e.target.c
   imxLoad().then(function(){stat();setTimeout(function(){imxFetch(false).then(function(){stat();}).catch(function(){});},6000);});
 })();
 
-var APPV='v113';
+var APPV='v114';
 var PFRA='ABCDEFGHJKLMNPQRSTUVWXYZ23456789';
 function pfRecGen(){var u=crypto.getRandomValues(new Uint8Array(16)),k='';for(var i=0;i<16;i++)k+=PFRA[u[i]&31];return k;}
 function pfRecFmt(k){return String(k).replace(/(.{4})(?=.)/g,'$1-');}
