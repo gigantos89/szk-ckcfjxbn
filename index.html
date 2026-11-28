@@ -430,13 +430,13 @@ body:has(.rw) #kBars{display:none!important}
   </details>
     <details class="backup" id="imBox" hidden><summary>Képek (admin)</summary>
     <p>A kártyák középső képét profibb rajzra cseréli a Cloudflare képgenerálója (FLUX). Először csak 3 próbakép készül, ezeket alul látod; ha tetszenek, jóváhagyod, és jöhet a többi. Jóváhagyásig a Hangtárba nem töltődnek fel, így más nem látja őket. A kép felirat nélkül készül, a feliratot az app írja rá. Háttérben, a Karmester sorában fut: előbb a hangok, aztán a fordítás, utána a képek. Napi limitnél megáll, és másnap folytatja; ami elkészült, azt azonnal elmenti, és a Hangtárba tölti. Amíg egy kártyához nincs kép, a régi rajz marad. Kész képnél adminként a képen az „Új kép” gombbal újrageneráltathatod.</p>
-    <div id="imCfBox">
+    <details id="imCfBox"><summary>Saját Worker (haladó, csak ha nincs „Képgenerálás” jog)</summary>
     <div class="vrow"><input class="hsin" type="text" id="imCfUrl" aria-label="Cloudflare Worker címe" placeholder="A képgeneráló Worker címe (https://...workers.dev)" autocomplete="off" autocapitalize="off" spellcheck="false"></div>
     <div class="vrow"><input class="hsin" type="password" id="imCfKey" aria-label="Worker kulcs" placeholder="Worker kulcs (az IMG_KEY titkos érték)" autocomplete="off" spellcheck="false"></div>
     <div class="vrow"><button class="reset" id="imCfSave" type="button">Mentés</button><button class="reset" id="imCfTest" type="button">Kapcsolat próbája</button><button class="reset" id="imCfDel" type="button">Törlés</button></div>
     <p class="msg" id="imCfMsg" role="status"></p>
     <div class="vrow"><select id="imCfm" aria-label="Cloudflare modell"><option value="flux-2-klein-4b">Modell: FLUX.2 klein 4B (ajánlott)</option><option value="flux-1-schnell">Modell: FLUX.1 schnell (négyzet alakú kép)</option><option value="flux-2-dev">Modell: FLUX.2 dev</option></select></div>
-    </div>
+    </details>
     <div class="vrow"><input class="hsin" type="text" id="imStyle" aria-label="Stílus megjegyzés" placeholder="Stílus megjegyzés a Gemininek (nem kötelező), pl. több szín, kevesebb részlet" autocomplete="off" spellcheck="false"></div>
     <div class="vrow"><select id="imLim" aria-label="Napi képlimit"><option value="10">Naponta legfeljebb 10 kép</option><option value="25">Naponta legfeljebb 25 kép</option><option value="50">Naponta legfeljebb 50 kép</option><option value="100">Naponta legfeljebb 100 kép</option><option value="200">Naponta legfeljebb 200 kép</option><option value="0">Nincs saját limit (a Cloudflare kerete szab határt)</option></select></div>
     <div class="vrow"><select id="imAuto" aria-label="Automatikus indítás"><option value="1">Automatikus indítás: be (a fordítás után)</option><option value="0">Automatikus indítás: ki (csak gombbal)</option></select></div>
@@ -6365,7 +6365,8 @@ function imDaySet(o){lsSet('szokartya-imd',JSON.stringify(o));}
 function imRoom(){var c=imCfg(),n=+c.lim,d=imDay();if(d.q)return 0;var r=n>0?Math.max(0,n-d.n):99999;if(c.ok!=='1')r=Math.min(r,Math.max(0,3-Object.keys(IMX.h).length));return r;}
 function imFile(id){return 'b_k_'+hsHash(id)+'.bin';}
 function imLabel(d){var m=String(d.cap||'').match(/≈\s*([A-ZÁÉÍÓÖŐÚÜŰ0-9][A-ZÁÉÍÓÖŐÚÜŰ0-9\-]*(?:\s*\+?\s+[A-ZÁÉÍÓÖŐÚÜŰ0-9][A-ZÁÉÍÓÖŐÚÜŰ0-9\-]*)*)/);return m?m[1].trim():'';}
-function imHasKey(){var c=imCfg();return !!(c.cfurl&&c.cfkey);}
+function imProxy(){var P=null;try{P=pfGet();}catch(e){}return !!(isAdm()&&lsGet('szokartya-imgk')==='1'&&P);}
+function imHasKey(){var c=imCfg();return !!(c.cfurl&&c.cfkey)||imProxy();}
 function imCands(){return DATA.filter(function(d){return d.cap&&!IMX.h[d.id];});}
 function picHtml(d){var u=IM[d.id];
   if(u){var lb=imLabel(d);return '<figure class="pic pimg" data-id="'+d.id+'">'+(lb?'<div class="piclab">'+esc(lb)+'</div>':'')+'<img src="'+u+'" alt="Illusztráció" draggable="false">'+(isAdm()?'<button type="button" class="imre" data-id="'+d.id+'">↻ Új kép</button>':'')+'<figcaption>'+d.cap+'</figcaption></figure>';}
@@ -6401,7 +6402,11 @@ async function imGenCf(d){var c=imCfg(),scene='';
   if(!scene)scene=plain(d.cap||'')+' '+plain(d.en||'');
   var prompt='Flat vector cartoon illustration, thick dark outlines, soft pastel colours, gentle shading, plain white background, thin ground line, one simple funny scene, family-friendly, characters fully clothed. No text, no letters, no numbers anywhere. Scene: '+scene+(c.style?' '+c.style:''),
     ctl=typeof AbortController!=='undefined'?new AbortController():null,tm=setTimeout(function(){if(ctl)ctl.abort();},120000);
-  try{var r=await fetch(c.cfurl,{method:'POST',headers:{'Content-Type':'application/json','X-Key':c.cfkey},body:JSON.stringify({prompt:prompt,model:c.cfm,width:768,height:512}),signal:ctl?ctl.signal:undefined}),j=await r.json().catch(function(){return {};});
+  try{var url=c.cfurl,hd={'Content-Type':'application/json','X-Key':c.cfkey};
+    if(!(c.cfurl&&c.cfkey)){var P=pfGet();if(!P||!imProxy())throw Object.assign(new Error('A képgenerálás nincs bekapcsolva ennél a profilnál.'),{status:403});
+      if(!window.PFGA||window.PFGA.n!==P.cur){var pw=lsGet('szokartya-pfpw-'+pfNk(P.cur));if(!pw)throw Object.assign(new Error('A profil jelszava nincs elmentve ezen a telefonon'),{status:401});var dd=await pfPw(P.cur,pw);window.PFGA={n:P.cur,fid:dd.fid,wc:dd.wcode};}
+      url=pfUrl()+'/img';hd={'Content-Type':'application/json','X-Fid':window.PFGA.fid,'X-Wc':window.PFGA.wc};}
+    var r=await fetch(url,{method:'POST',headers:hd,body:JSON.stringify({prompt:prompt,model:c.cfm,width:768,height:512}),signal:ctl?ctl.signal:undefined}),j=await r.json().catch(function(){return {};});
     if(!r.ok||!j.image){var e=new Error(j.error||('HTTP '+r.status));e.status=r.status;if(r.ok)e.bad=1;throw e;}return {b64:j.image,m:j.mime||'image/jpeg'};}
   finally{clearTimeout(tm);}}
 async function imMake(d,key,model){var r=await imGenCf(d),blob=await imShrink(r.b64,r.m);return imStore(d,blob);}
@@ -6414,7 +6419,7 @@ function imQHint(m){m=String(m||'');return /neuron|allocation|4006/i.test(m)?' A
 window.imMsgHook=null;
 async function imRun(auto,ui){if(IMR.run||!isAdm())return;ui=ui||{msg:function(){},bar:function(){},stat:function(){}};
   if(!auto){var dq=imDay();if(dq.q){dq.q=0;imDaySet(dq);}}
-  var cfg=imCfg(),key=imHasKey()?'cf':'';if(!key){ui.msg('A képekhez add meg a Worker címét és a kulcsot a Beállítások → Képek (admin) résznél, és nyomd meg a Mentés gombot.');return;}
+  var cfg=imCfg(),key=imHasKey()?'cf':'';if(!key){ui.msg('A képgeneráláshoz kapcsold be a „Képgenerálás” jogot az admin oldalon, és légy bejelentkezve a profilodba. Vagy add meg a saját Worker címedet és kulcsodat a Beállítások → Képek (admin) résznél.');return;}
   var room=imRoom(),c=imCands(),list=c.slice(0,Math.min(room,c.length));
   if(!c.length){ui.msg('Minden kártyához van kép.');return;}
   if(!list.length&&cfg.ok!=='1'&&!imDay().q){ui.msg('A 3 próbakép kész. Nézd át őket lent, és ha tetszenek, nyomd meg a „Jóváhagyom” gombot.');return;}
@@ -6447,7 +6452,7 @@ document.addEventListener('click',function(e){var b=e.target.closest&&e.target.c
   var cfg=imCfg();li.value=cfg.lim;au.value=cfg.auto;var cu=document.getElementById('imCfUrl'),ck=document.getElementById('imCfKey'),cm=document.getElementById('imCfm');cu.value=cfg.cfurl;ck.value=cfg.cfkey;cm.value=cfg.cfm;
   var cmsg=document.getElementById('imCfMsg');
   function cfUrl(v){v=String(v||'').trim().replace(/\s+/g,'');if(!v)return '';if(!/^https?:\/\//i.test(v))v='https://'+v;return v.replace(/\/+$/,'');}
-  function cfLine(){var c=imCfg();cmsg.textContent=(c.cfurl&&c.cfkey)?'✓ Mentve ezen a telefonon: '+c.cfurl.replace(/^https?:\/\//,'')+', kulcs: ••••'+c.cfkey.slice(-3)+'. Nem kerül a mentési kódba, az Excelbe és a felhőbe.':(c.cfurl||c.cfkey?'Hiányos: a cím és a kulcs is kell.':'Még nincs megadva Worker cím és kulcs.');}
+  function cfLine(){var c=imCfg();if(imProxy()&&!(c.cfurl&&c.cfkey)){cmsg.textContent='✓ A profilodhoz be van kapcsolva a képgenerálás, ide nem kell cím és kulcs.';return;}cmsg.textContent=(c.cfurl&&c.cfkey)?'✓ Mentve ezen a telefonon: '+c.cfurl.replace(/^https?:\/\//,'')+', kulcs: ••••'+c.cfkey.slice(-3)+'. Nem kerül a mentési kódba, az Excelbe és a felhőbe.':(c.cfurl||c.cfkey?'Hiányos: a cím és a kulcs is kell.':'Még nincs megadva Worker cím és kulcs.');}
   function cfSave(){var u=cfUrl(cu.value),k=ck.value.trim();if(!u||!k){cmsg.textContent='Írd be a Worker címét és a kulcsot is, utána nyomd meg a Mentés gombot.';return false;}imCfgSet('cfurl',u);imCfgSet('cfkey',k);cu.value=u;ck.value='';ck.placeholder='Kulcs elmentve (••••'+k.slice(-3)+'). Új kulcsot ide írhatsz.';cfLine();return true;}
   if(cfg.cfkey)ck.placeholder='Kulcs elmentve (••••'+cfg.cfkey.slice(-3)+'). Új kulcsot ide írhatsz.';cfLine();
   document.getElementById('imCfSave').addEventListener('click',cfSave);
@@ -6505,7 +6510,7 @@ document.addEventListener('click',function(e){var b=e.target.closest&&e.target.c
   imxLoad().then(function(){stat();setTimeout(function(){imxFetch(false).then(function(){stat();}).catch(function(){});},6000);});
 })();
 
-var APPV='v114';
+var APPV='v115';
 var PFRA='ABCDEFGHJKLMNPQRSTUVWXYZ23456789';
 function pfRecGen(){var u=crypto.getRandomValues(new Uint8Array(16)),k='';for(var i=0;i<16;i++)k+=PFRA[u[i]&31];return k;}
 function pfRecFmt(k){return String(k).replace(/(.{4})(?=.)/g,'$1-');}
@@ -6548,7 +6553,7 @@ async function pfSync(why,opt){opt=opt||{};var P=pfGet();if(!P||PFBUSY)return;va
   PFBUSY=true;var res='';
   try{var d=await pfAuth(P.cur,pw),mj=d.meta,dk=d.dk;
     if(mj.blocked){lsSet('szokartya-pfres','letiltva');klog('profil','a profil le van tiltva');if(window.kBar)kBar('pfblk','A profilodat az adminisztrátor letiltotta, a felhős mentés szünetel. Írhatsz neki, vagy törölheted a profilodat (Beállítások, Profil).','Üzenet a fejlesztőnek',function(){pfFeedback('');});return;}
-    lsSet('szokartya-ghkbg',(mj.ghk&&mj.adm)?'1':'');var dd0=lsGet('szokartya-dev')==='1';lsSet('szokartya-dev',mj.dev?'1':'');applyRole();
+    lsSet('szokartya-ghkbg',(mj.ghk&&mj.adm)?'1':'');lsSet('szokartya-imgk',(mj.img&&mj.adm)?'1':'');var dd0=lsGet('szokartya-dev')==='1';lsSet('szokartya-dev',mj.dev?'1':'');applyRole();
     var ad0=isAdm();lsSet('szokartya-adm',mj.adm?'1':'');if(ad0!==!!mj.adm){klog('profil',mj.adm?'hangkészítő (admin) jog megkapva':'a hangkészítő jog megszűnt');}applyRole();
     var gm0=lsGet('szokartya-gem')==='1';lsSet('szokartya-gem',mj.gem?'1':'');if(gm0!==!!mj.gem&&window.gRefresh){try{window.gRefresh();}catch(e){}if(mj.gem)klog('profil','a Gemini hozzáférés megérkezett');}if(gm0&&!mj.gem){window.PFGA=null;klog('profil','a Gemini hozzáférés megszűnt');}
     if(!mj.em&&pfEmGet(P.cur)&&!window.PFEMD){window.PFEMD=1;try{var ee=await pfEmEnc(pfEmGet(P.cur));if(ee){await pfCall('/meta',{fid:d.fid,wcode:d.wcode,meta:{wk_pw:mj.wk_pw,em:ee}});klog('profil','az e-mail cím titkosítva elmentve a profilhoz');}}catch(e){}}
