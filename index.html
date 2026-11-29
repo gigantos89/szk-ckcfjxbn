@@ -191,7 +191,7 @@ body{zoom:var(--fs,1)}
 .dfb{min-height:1.4em;font-weight:600}.dfb.okx{color:var(--ok)}.dfb.badx{color:var(--red)}
 .tfcard{text-align:center;padding:14px 8px;background:var(--bg);border:1px solid var(--line);border-radius:10px}.tfeq{margin:4px 0;color:var(--muted);font-size:1.4rem}
 .tfb .hb{justify-content:center;font-size:1.1rem}.hb.okb{background:var(--ok);border-color:var(--ok);color:#fff}.hb.badb{background:var(--red);border-color:var(--red);color:#fff}.hb.lock{pointer-events:none}
-.pic.pimg{position:relative}.picnew{position:absolute;top:6px;right:6px;z-index:2;background:#2e7d32;color:#fff;font-size:.75rem;font-weight:700;padding:3px 10px;border-radius:999px;box-shadow:0 1px 4px rgba(0,0,0,.3);pointer-events:none;animation:picnew .35s ease 1.65s forwards}@keyframes picnew{to{opacity:0}}.pic.pimg img{width:100%;height:auto;display:block;border-radius:10px}.piclab{text-align:center;font-weight:800;letter-spacing:.08em;font-size:1.3rem;margin:.1rem 0 .4rem;line-height:1.15}#imBox select,#imBox input{max-width:100%;box-sizing:border-box}.imgrid{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin:8px 0}.imgi{margin:0;text-align:center;font-size:.8rem}.imgi img{width:100%;height:auto;border-radius:8px;display:block}.imgi figcaption{margin-top:3px}
+.pic.pimg{position:relative}.picnew{position:absolute;top:6px;right:6px;z-index:2;background:#2e7d32;color:#fff;font-size:.75rem;font-weight:700;padding:3px 10px;border-radius:999px;box-shadow:0 1px 4px rgba(0,0,0,.3);pointer-events:none;animation:picnew .35s ease 1.65s forwards}@keyframes picnew{to{opacity:0}}.pic.pimg img{width:100%;height:auto;display:block;border-radius:10px}.piclab{text-align:center;font-weight:800;letter-spacing:.08em;font-size:1.3rem;margin:.1rem 0 .4rem;line-height:1.15}#imBox select,#imBox input{max-width:100%;box-sizing:border-box}.imgi small{opacity:.75}.imgi .galcap{display:block;font-size:.72rem;opacity:.8;margin-top:3px;line-height:1.3}.imgrid{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin:8px 0}.imgi{margin:0;text-align:center;font-size:.8rem}.imgi img{width:100%;height:auto;border-radius:8px;display:block}.imgi figcaption{margin-top:3px}
 .imre,.imbk,.imid{display:block;margin:.3rem auto 0;font:inherit;font-size:.75rem;padding:3px 10px;border:1px solid var(--line);border-radius:999px;background:var(--bg);color:var(--muted);cursor:pointer}
 .qbtns{display:flex;gap:8px}.qbtns .hb{justify-content:center;font-size:1rem;padding:12px}
 .qo{position:fixed;inset:0;background:rgba(0,0,0,.5);display:flex;align-items:center;justify-content:center;padding:20px;z-index:50}
@@ -451,6 +451,16 @@ body:has(.rw) #kBars{display:none!important}
     <div class="vrow"><button class="reset" id="imSave" type="button" hidden>Mentés</button><button class="reset" id="imCancel" type="button" hidden>Mégse</button></div>
     <div class="imgrid" id="imGrid"></div>
     <div class="vrow"><button class="reset" id="imOk" type="button" hidden>Jóváhagyom, mehet az összes</button></div>
+    <details id="imGal"><summary>Képek megjelenítése</summary>
+    <p class="msg">Itt látod az összes elkészült képet a hozzájuk tartozó szóval és témakörrel. Minden képnél újra generálhatod, új ötletet kérhetsz, vagy visszaléphetsz az előző változatra.</p>
+    <div class="vrow"><select id="imGalN" aria-label="Képek száma oldalanként"><option value="25">25 kép oldalanként</option><option value="50">50 kép oldalanként</option><option value="100">100 kép oldalanként</option><option value="0">Összes kép egy oldalon</option></select></div>
+    <div class="vrow"><select id="imGalC" aria-label="Témakör szűrő"></select></div>
+    <div class="vrow"><input class="hsin" type="search" id="imGalQ" aria-label="Keresés" placeholder="Keresés (angol vagy magyar szó)" autocomplete="off" spellcheck="false"></div>
+    <p class="msg" id="imGalI" role="status"></p>
+    <div class="vrow"><button class="reset" id="imGalP" type="button">‹ Előző oldal</button><button class="reset" id="imGalX" type="button">Következő oldal ›</button></div>
+    <div class="imgrid" id="imGalG"></div>
+    <div class="vrow"><button class="reset" id="imGalP2" type="button">‹ Előző oldal</button><button class="reset" id="imGalX2" type="button">Következő oldal ›</button></div>
+    </details>
     <div class="vrow"><button class="reset" id="imUp" type="button">Feltöltés a Hangtárba</button><button class="reset" id="imDl" type="button">Jegyzék frissítése a Hangtárból</button></div>
   </details>
     <details class="backup" id="pgBox"><summary>Hangok előre elkészítése</summary>
@@ -6519,7 +6529,23 @@ document.addEventListener('click',function(e){var b=e.target.closest&&e.target.c
   var sy=document.getElementById('imStyle'),gr=document.getElementById('imGrid'),ok=document.getElementById('imOk');sy.value=cfg.style||'';sy.addEventListener('change',function(){imCfgSet('style',sy.value.trim());});
   li.addEventListener('change',function(){imCfgSet('lim',li.value);stat();});au.addEventListener('change',function(){imCfgSet('auto',au.value);});
   function grid(){var ids=[];DATA.forEach(function(d){if(IM[d.id])ids.push(d);});if(imCfg().ok==='1')ids=ids.slice(-6);gr.innerHTML=ids.map(function(d){var lb=imLabel(d);return '<figure class="imgi"><img src="'+IM[d.id]+'" alt=""><figcaption>'+esc(plain(d.en))+(lb?' · '+esc(lb):'')+'</figcaption><button type="button" class="imre" data-id="'+d.id+'">↻ Új kép</button>'+imIdeaBtn(d.id)+imBackBtn(d.id)+'</figure>';}).join('');ok.hidden=!(imCfg().ok!=='1'&&ids.length>0);}
-  window.imGridR=grid;
+  var gal=document.getElementById('imGal'),gn=document.getElementById('imGalN'),gc=document.getElementById('imGalC'),gq=document.getElementById('imGalQ'),gi=document.getElementById('imGalI'),gg=document.getElementById('imGalG'),GP={n:parseInt(lsGet('szokartya-imgpg'),10),p:0,c:'',q:''},GT=0;
+  if(!(GP.n>=0&&[0,25,50,100].indexOf(GP.n)>=0))GP.n=25;gn.value=String(GP.n);
+  function galHave(d){return !!(IM[d.id]||IMX.h[d.id]);}
+  function galCats(){var cnt={};DATA.forEach(function(d){if(galHave(d))cnt[d.cat]=(cnt[d.cat]||0)+1;});var h='<option value="">Minden témakör</option>';Object.keys(cnt).forEach(function(k){var c=CATS[k];h+='<option value="'+esc(k)+'">'+esc(c?c.n:k)+' ('+cnt[k]+')</option>';});gc.innerHTML=h;gc.value=cnt[GP.c]?GP.c:'';if(!cnt[GP.c])GP.c='';}
+  function galIds(){var q=GP.q.toLowerCase();return DATA.filter(function(d){if(!galHave(d))return false;if(GP.c&&d.cat!==GP.c)return false;if(q&&(plain(d.en||'')+' '+plain(d.hu||'')).toLowerCase().indexOf(q)<0)return false;return true;});}
+  function galR(){if(!gal.open)return;var all=galIds(),n=GP.n>0?GP.n:(all.length||1),pages=Math.max(1,Math.ceil(all.length/n));if(GP.p>=pages)GP.p=pages-1;if(GP.p<0)GP.p=0;
+    var part=all.slice(GP.p*n,GP.p*n+n);gi.textContent=all.length?(all.length+' kép'+(GP.n>0?', '+(GP.p+1)+'. oldal / '+pages:', mind egy oldalon')):'Nincs a szűrésnek megfelelő kép.';
+    ['imGalP','imGalP2'].forEach(function(i){document.getElementById(i).disabled=GP.p<=0;});['imGalX','imGalX2'].forEach(function(i){document.getElementById(i).disabled=GP.p>=pages-1;});
+    gg.innerHTML=part.map(function(d){var lb=imLabel(d),c=CATS[d.cat];return '<figure class="imgi" data-id="'+d.id+'"><img data-gid="'+d.id+'" alt="" loading="lazy" decoding="async"'+(IM[d.id]?' src="'+IM[d.id]+'"':'')+'><figcaption><b>'+esc(plain(d.en||''))+'</b> · '+esc(plain(d.hu||''))+'<br><small>'+esc(c?c.n:'')+(lb?' · '+esc(lb):'')+'</small><span class="galcap">'+esc(plain(d.cap||''))+'</span></figcaption><button type="button" class="imre" data-id="'+d.id+'">↻ Új kép</button>'+imIdeaBtn(d.id)+imBackBtn(d.id)+'</figure>';}).join('');
+    var tok=++GT;(async function(){for(var i=0;i<part.length;i++){var d=part[i];if(IM[d.id])continue;try{await imEnsure(d.id);}catch(e){}if(tok!==GT)return;var im=gg.querySelector('img[data-gid="'+d.id+'"]');if(im&&IM[d.id])im.src=IM[d.id];}})();}
+  function galGo(dp){GP.p+=dp;galR();try{gi.scrollIntoView({block:'start'});}catch(e){}}
+  gal.addEventListener('toggle',function(){if(gal.open){galCats();galR();}});
+  gn.addEventListener('change',function(){GP.n=parseInt(gn.value,10)||0;GP.p=0;lsSet('szokartya-imgpg',String(GP.n));galR();});
+  gc.addEventListener('change',function(){GP.c=gc.value;GP.p=0;galR();});
+  var gqt=0;gq.addEventListener('input',function(){clearTimeout(gqt);gqt=setTimeout(function(){GP.q=gq.value.trim();GP.p=0;galR();},250);});
+  ['imGalP','imGalP2'].forEach(function(i){document.getElementById(i).addEventListener('click',function(){galGo(-1);});});['imGalX','imGalX2'].forEach(function(i){document.getElementById(i).addEventListener('click',function(){galGo(1);});});
+  window.imGridR=function(){grid();galR();};
   function stat(){grid();var d=imDay(),c=imCands().length,tot=DATA.filter(function(x){return x.cap;}).length;st.textContent='Kész: '+(tot-c)+' / '+tot+' kártya. Ma: '+d.n+(+imCfg().lim>0?' / '+imCfg().lim:'')+' kép'+(d.q?' (a mai keret elfogyott)':'')+'.'+(imCfg().ok!=='1'?' Próbaüzem: az első 3 kép után megáll, jóváhagyásig nem tölti fel őket a Hangtárba.':'');}
   var ui={msg:function(t){ms.textContent=t;},bar:function(v){if(v<0){bar.hidden=true;}else{bar.hidden=false;bar.value=v;}},stat:stat};window.imUi=ui;window.imStat=stat;
   function show(){box.hidden=!isAdm();stat();}window.imShow=show;show();var _ar=applyRole;applyRole=function(){var r=_ar.apply(this,arguments);try{show();}catch(e){}return r;};
@@ -6555,7 +6581,7 @@ document.addEventListener('click',function(e){var b=e.target.closest&&e.target.c
   imxLoad().then(function(){stat();setTimeout(function(){imxFetch(false).then(function(){stat();}).catch(function(){});mtFetch(false).catch(function(){});},6000);});
 })();
 
-var APPV='v118';
+var APPV='v119';
 var PFRA='ABCDEFGHJKLMNPQRSTUVWXYZ23456789';
 function pfRecGen(){var u=crypto.getRandomValues(new Uint8Array(16)),k='';for(var i=0;i<16;i++)k+=PFRA[u[i]&31];return k;}
 function pfRecFmt(k){return String(k).replace(/(.{4})(?=.)/g,'$1-');}
