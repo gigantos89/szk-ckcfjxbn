@@ -191,8 +191,8 @@ body{zoom:var(--fs,1)}
 .dfb{min-height:1.4em;font-weight:600}.dfb.okx{color:var(--ok)}.dfb.badx{color:var(--red)}
 .tfcard{text-align:center;padding:14px 8px;background:var(--bg);border:1px solid var(--line);border-radius:10px}.tfeq{margin:4px 0;color:var(--muted);font-size:1.4rem}
 .tfb .hb{justify-content:center;font-size:1.1rem}.hb.okb{background:var(--ok);border-color:var(--ok);color:#fff}.hb.badb{background:var(--red);border-color:var(--red);color:#fff}.hb.lock{pointer-events:none}
-.pic.pimg img{width:100%;height:auto;display:block;border-radius:10px}.piclab{text-align:center;font-weight:800;letter-spacing:.08em;font-size:1.3rem;margin:.1rem 0 .4rem;line-height:1.15}#imBox select,#imBox input{max-width:100%;box-sizing:border-box}.imgrid{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin:8px 0}.imgi{margin:0;text-align:center;font-size:.8rem}.imgi img{width:100%;height:auto;border-radius:8px;display:block}.imgi figcaption{margin-top:3px}
-.imre{display:block;margin:.3rem auto 0;font:inherit;font-size:.75rem;padding:3px 10px;border:1px solid var(--line);border-radius:999px;background:var(--bg);color:var(--muted);cursor:pointer}
+.pic.pimg{position:relative}.picnew{position:absolute;top:6px;right:6px;z-index:2;background:#2e7d32;color:#fff;font-size:.75rem;font-weight:700;padding:3px 10px;border-radius:999px;box-shadow:0 1px 4px rgba(0,0,0,.3);pointer-events:none;animation:picnew .35s ease 1.65s forwards}@keyframes picnew{to{opacity:0}}.pic.pimg img{width:100%;height:auto;display:block;border-radius:10px}.piclab{text-align:center;font-weight:800;letter-spacing:.08em;font-size:1.3rem;margin:.1rem 0 .4rem;line-height:1.15}#imBox select,#imBox input{max-width:100%;box-sizing:border-box}.imgrid{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin:8px 0}.imgi{margin:0;text-align:center;font-size:.8rem}.imgi img{width:100%;height:auto;border-radius:8px;display:block}.imgi figcaption{margin-top:3px}
+.imre,.imbk,.imid{display:block;margin:.3rem auto 0;font:inherit;font-size:.75rem;padding:3px 10px;border:1px solid var(--line);border-radius:999px;background:var(--bg);color:var(--muted);cursor:pointer}
 .qbtns{display:flex;gap:8px}.qbtns .hb{justify-content:center;font-size:1rem;padding:12px}
 .qo{position:fixed;inset:0;background:rgba(0,0,0,.5);display:flex;align-items:center;justify-content:center;padding:20px;z-index:50}
 .qo>div{background:var(--card);border-radius:12px;padding:22px;max-width:360px;width:100%;display:flex;flex-direction:column;gap:12px;text-align:center}
@@ -6357,7 +6357,7 @@ function renderP(){var v=document.getElementById('pview');if(!v)return;var cfg=p
   document.getElementById('pmGo').addEventListener('click',function(){if(g==='pair'){var o=pmCfg();o.n=o['n_pair']||'8';pmSave(o);pmStart();}else gStart();});document.getElementById('pmHome').addEventListener('click',function(){showView('home');});}
 
 /* ===== v107: Gemini képek (admin, háttérben, Karmester) ===== */
-var IM={},IMX={t:0,h:{}},IMK='szokartya-im',IMBUSY={},IMFAIL={},IMR={run:false,ctl:null};
+var IM={},IMO={},IMU={},IMX={t:0,h:{}},IMK='szokartya-im',IMBUSY={},IMFAIL={},IMR={run:false,ctl:null};
 function imCfg(){var o={lim:'200',auto:'1',style:'',ok:'0',cfurl:'',cfkey:'',cfm:'flux-2-klein-4b'};try{var x=JSON.parse(lsGet(IMK)||'{}')||{};Object.keys(o).forEach(function(k){if(x[k]!=null&&x[k]!=='')o[k]=String(x[k]);});}catch(e){}return o;}
 function imCfgSet(k,v){var o=imCfg();o[k]=v;lsSet(IMK,JSON.stringify(o));}
 function imDay(){var t=dkey(Date.now());try{var o=JSON.parse(lsGet('szokartya-imd')||'{}')||{};if(o.d===t)return o;}catch(e){}return {d:t,n:0,q:0};}
@@ -6369,36 +6369,67 @@ function imProxy(){var P=null;try{P=pfGet();}catch(e){}return !!(isAdm()&&lsGet(
 function imHasKey(){var c=imCfg();return !!(c.cfurl&&c.cfkey)||imProxy();}
 function imCands(){return DATA.filter(function(d){return d.cap&&!IMX.h[d.id];});}
 function picHtml(d){var u=IM[d.id];
-  if(u){var lb=imLabel(d);return '<figure class="pic pimg" data-id="'+d.id+'">'+(lb?'<div class="piclab">'+esc(lb)+'</div>':'')+'<img src="'+u+'" alt="Illusztráció" draggable="false">'+(isAdm()?'<button type="button" class="imre" data-id="'+d.id+'">↻ Új kép</button>':'')+'<figcaption>'+d.cap+'</figcaption></figure>';}
+  if(u){var lb=imLabel(d);return '<figure class="pic pimg" data-id="'+d.id+'">'+(IMU[d.id]&&Date.now()-IMU[d.id]<2500?'<div class="picnew">Frissült</div>':'')+(lb?'<div class="piclab">'+esc(lb)+'</div>':'')+'<img src="'+u+'" alt="Illusztráció" draggable="false">'+(isAdm()?'<button type="button" class="imre" data-id="'+d.id+'">↻ Új kép</button>'+imIdeaBtn(d.id)+imBackBtn(d.id):'')+'<figcaption>'+d.cap+'</figcaption></figure>';}
   try{imEnsure(d.id);}catch(e){}
   return d.svg?'<figure class="pic" data-id="'+d.id+'"><svg viewBox="0 0 220 140" role="img" aria-label="Illusztráció">'+d.svg+'</svg><figcaption>'+d.cap+'</figcaption></figure>':'';}
 function imRefresh(id){var d=null;for(var i=0;i<DATA.length;i++)if(DATA[i].id===id){d=DATA[i];break;}if(!d)return;
   document.querySelectorAll('figure.pic[data-id="'+id+'"]').forEach(function(f){var t=document.createElement('div');t.innerHTML=picHtml(d);if(t.firstChild)f.replaceWith(t.firstChild);});try{fit();}catch(e){}}
 async function imEnsure(id){if(IM[id]||IMBUSY[id]||(IMFAIL[id]&&Date.now()-IMFAIL[id]<60000))return;IMBUSY[id]=1;
   try{var r=await gtGetC('im|'+id),ts=IMX.h[id]||0;
-    if((!r||(ts&&(r.v||0)<ts))&&ts){try{var buf=await hsFetch(imFile(id),false);if(buf&&buf.byteLength>200){r={b:buf,m:'image/webp',v:ts};await gtPutC('im|'+id,r);}}catch(e){if(!r)IMFAIL[id]=Date.now();}}
-    if(r&&r.b){IM[id]=URL.createObjectURL(new Blob([r.b],{type:r.m||'image/webp'}));imRefresh(id);}}finally{delete IMBUSY[id];}}
-async function imxLoad(){try{var o=await gtGetC('im|x');if(o&&o.h)IMX=o;}catch(e){}}
+    var had=!!(r&&r.b);
+    if((!r||(ts&&(r.v||0)<ts))&&ts){try{var buf=await hsFetch(imFile(id),false);if(buf&&buf.byteLength>200){r={b:buf,m:'image/webp',v:ts};await gtPutC('im|'+id,r);if(had&&!isAdm())IMU[id]=Date.now();}}catch(e){if(!r)IMFAIL[id]=Date.now();}}
+    if(r&&r.b){IM[id]=URL.createObjectURL(new Blob([r.b],{type:r.m||'image/webp'}));imRefresh(id);
+      if(IMU[id]){setTimeout(function(){delete IMU[id];document.querySelectorAll('figure.pic[data-id="'+id+'"] .picnew').forEach(function(x){x.remove();});},2000);}}}finally{delete IMBUSY[id];}}
+async function imxLoad(){try{var o=await gtGetC('im|x');if(o&&o.h)IMX=o;}catch(e){}await imoLoad();await mtLoad();}
 async function imxSave(){IMX.t=Date.now();await gtPutC('im|x',IMX);}
+function gtDelC(k){return gtDb().then(function(db){return new Promise(function(res){var tx=db.transaction('a','readwrite');tx.objectStore('a').delete(k);tx.oncomplete=function(){res();};tx.onerror=tx.onabort=function(){res();};});}).catch(function(){});}
+var IMO_DAYS=100;
+async function imoLoad(){try{var db=await gtDb(),keys=await new Promise(function(res){var q=db.transaction('a').objectStore('a').getAllKeys();q.onsuccess=function(){res(q.result||[]);};q.onerror=function(){res([]);};}),now=Date.now();
+  for(var i=0;i<keys.length;i++){var k=keys[i];if(typeof k!=='string'||k.indexOf('imo|')!==0)continue;var id=k.slice(4),r=await gtGetC(k),t=r&&(r.t||r.v||0);
+    if(!r||!r.b||!t||now-t>IMO_DAYS*86400000){await gtDelC(k);delete IMO[id];}else IMO[id]=t;}}catch(e){}}
+function imBackBtn(id){if(!isAdm()||!IMO[id])return '';var n=Math.max(1,Math.ceil((IMO[id]+IMO_DAYS*86400000-Date.now())/86400000));return '<button type="button" class="imbk" data-id="'+id+'">↶ Előző kép és szöveg ('+n+' napig megvan)</button>';}
+var MTO={t:0,c:{}},MTK='mt|v1';
+function mtkOn(){return lsGet('szokartya-mtk')!=='0';}
+function mtApply(){try{DATA.forEach(function(d){var o=MTO.c[d.id];if(!o)return;var ef=(ED.cards[d.id]&&ED.cards[d.id].f)||{};['t1','cap'].forEach(function(k){if(o[k]!==undefined&&ef[k]===undefined)d[k]=o[k];});});}catch(e){}}
+var _ae0=applyEdits;applyEdits=function(){var r=_ae0.apply(this,arguments);mtApply();return r;};
+async function mtLoad(){try{var b=await gtGetC(MTK);if(b){var o=await trUnpack(b);if(o&&o.c)MTO=o;}}catch(e){}mtApply();}
+async function mtSave(){MTO.t=Date.now();var u8=await trPack(MTO);await gtPutC(MTK,trAb(u8));return u8;}
+async function mtFetch(force){var k=dkey(Date.now());if(!force&&lsGet('szokartya-mtd')===k)return 0;
+  var buf=await hsFetch('b_mt.bin',true);lsSet('szokartya-mtd',k);var o=await trUnpack(buf);if(!o||!o.c)return 0;
+  var n=0;Object.keys(o.c).forEach(function(id){if(!MTO.c[id]||(MTO.c[id].ts||0)<(o.c[id].ts||0)){MTO.c[id]=o.c[id];n++;}});if(n){await mtSave();mtApply();}return n;}
+async function mtUploadCore(){if(lsGet('szokartya-mtup')!=='1'||imCfg().ok!=='1')return '';if(!hsHasKey())return 'A Hangtárba feltöltéshez add meg a GitHub kulcsot, az új szöveg addig csak ezen az eszközön van meg.';
+  var x=await hsApi('b_mt.bin?ref=main&_='+Date.now(),{cache:'no-store'}),sha=null;
+  if(x.ok){var j=await x.json();sha=j.sha;try{var bin=atob(String(j.content||'').replace(/\s/g,'')),u=new Uint8Array(bin.length);for(var i=0;i<bin.length;i++)u[i]=bin.charCodeAt(i);var o=await trUnpack(u);if(o&&o.c)Object.keys(o.c).forEach(function(id){if(!MTO.c[id]||(MTO.c[id].ts||0)<(o.c[id].ts||0))MTO.c[id]=o.c[id];});}catch(e){}}
+  else if(x.status!==404)throw new Error('GitHub '+x.status);
+  var u8=await mtSave();await hsPut('b_mt.bin',u8,sha,'memóriatrükkök');lsSet('szokartya-mtup','');return '';}
+function mtUpload(){var r=HSQ.then(function(){return mtUploadCore();});HSQ=r.then(function(){},function(){});return r;}
+function mtClean(t,max){return String(t||'').replace(/<(?!\/?(?:b|i)>)/gi,'&lt;').replace(/\s+/g,' ').trim().slice(0,max);}
+async function imIdea(d){var avoid=[{t1:plain(d.t1||''),cap:plain(d.cap||'')}];try{var o0=await gtGetC('imo|'+d.id);if(o0&&o0.x)avoid.push({t1:plain(o0.x.t1||''),cap:plain(o0.x.cap||'')});}catch(e){}
+  var j=await gCall(gGet(),{sys:'You help Hungarian learners remember English vocabulary with sound-alike memory tricks. You get an English expression, its Hungarian meaning, the CURRENT memory trick and picture caption, and a list of REJECTED ideas: the picture for them came out bad, so do NOT repeat them; use a clearly different sound-alike word or a different visual metaphor. Return JSON {"t1":"...","cap":"...","scene":"..."}. t1: Hungarian, one or two sentences, the memory trick that links the sound of the English word to a Hungarian word or image; put the key English and Hungarian words in <b></b>. cap: Hungarian, exactly this format: <b>english_word ≈ HUNGARIANSOUNDALIKE.</b> followed by one short sentence describing the funny picture (the sound-alike in UPPERCASE). scene: English, one concrete, simple, easy-to-draw visual scene (at most 40 words, one or two main objects or characters and the action) that matches cap exactly; no text, letters or labels in the scene.',user:JSON.stringify({expression:plain(d.en||''),meaning_hu:plain(d.hu||''),current:avoid[0],rejected:avoid})});
+  var t1=mtClean(j&&j.t1,400),cap=mtClean(j&&j.cap,400),sc=String(j&&j.scene||'').replace(/\s+/g,' ').trim().slice(0,500);
+  if(t1.length<15||sc.length<10||!imLabel({cap:cap})){var e=new Error('Az ötlet nem sikerült, próbáld újra.');e.bad=1;throw e;}
+  return {t1:t1,cap:cap,scene:sc};}
+function imIdeaBtn(id){return (isAdm()&&mtkOn())?'<button type="button" class="imid" data-id="'+id+'">💡 Új ötlet (trükk és kép)</button>':'';}
+async function imBack(d){var o=await gtGetC('imo|'+d.id);if(!o||!o.b)throw new Error('Nincs előző kép ennél a kártyánál.');await imStore(d,new Blob([o.b],{type:o.m||'image/webp'}),o.x);}
 async function imxFetch(force){var k=dkey(Date.now());if(!force&&lsGet('szokartya-imxd')===k)return 0;
   var buf=await hsFetch('b_kepek.bin',true);lsSet('szokartya-imxd',k);var o=await trUnpack(buf);if(!o||!o.h)return 0;
   var n=0;Object.keys(o.h).forEach(function(id){if(!IMX.h[id]||IMX.h[id]<o.h[id]){IMX.h[id]=o.h[id];n++;}});if(n)await gtPutC('im|x',IMX);return n;}
 function imPending(){try{return JSON.parse(lsGet('szokartya-imup')||'[]')||[];}catch(e){return [];}}
 function imPendSet(a){lsSet('szokartya-imup',JSON.stringify(a));}
-async function imUpload(){var ids=imPending();if(!ids.length)return '';if(imCfg().ok!=='1')return 'A próbaképek még nincsenek jóváhagyva, ezért nem kerültek a Hangtárba.';if(!hsHasKey())return 'A Hangtárba feltöltéshez add meg a GitHub kulcsot, a képek addig csak ezen az eszközön vannak.';
+async function imUpload(){var ids=imPending();if(!ids.length)return mtUpload();if(imCfg().ok!=='1')return 'A próbaképek még nincsenek jóváhagyva, ezért nem kerültek a Hangtárba.';if(!hsHasKey())return 'A Hangtárba feltöltéshez add meg a GitHub kulcsot, a képek addig csak ezen az eszközön vannak.';
   var r=HSQ.then(async function(){
     async function sha(path){var x=await hsApi(path+'?ref=main&_='+Date.now(),{cache:'no-store'});if(x.ok)return (await x.json()).sha;if(x.status===404)return null;throw new Error('GitHub '+x.status);}
     var left=ids.slice();
     for(var i=0;i<ids.length;i++){var id=ids[i],rec=await gtGetC('im|'+id);if(!rec||!rec.b){left=left.filter(function(x){return x!==id;});continue;}
       var f=imFile(id),s=await sha(f);await hsPut(f,new Uint8Array(rec.b),s,'kép');left=left.filter(function(x){return x!==id;});imPendSet(left);}
-    var u8=await trPack(IMX),s2=await sha('b_kepek.bin');await hsPut('b_kepek.bin',u8,s2,'képek jegyzéke');return '';});
+    var u8=await trPack(IMX),s2=await sha('b_kepek.bin');await hsPut('b_kepek.bin',u8,s2,'képek jegyzéke');var mm='';try{mm=await mtUploadCore();}catch(e){mm='';}return mm;});
   HSQ=r.then(function(){},function(){});return r;}
 async function imShrink(b64,mime){var blob=await (await fetch('data:'+(mime||'image/png')+';base64,'+b64)).blob();return imShrinkBlob(blob);}
 async function imShrinkBlob(blob){var bm=await createImageBitmap(blob),W=640,s=Math.min(1,W/bm.width),w=Math.round(bm.width*s),h=Math.round(bm.height*s),cv=document.createElement('canvas');cv.width=w;cv.height=h;var cx=cv.getContext('2d');cx.fillStyle='#fff';cx.fillRect(0,0,w,h);cx.drawImage(bm,0,0,w,h);
   var out=await new Promise(function(r){cv.toBlob(r,'image/webp',0.82);});if(!out||out.type!=='image/webp')out=await new Promise(function(r){cv.toBlob(r,'image/jpeg',0.86);});return out;}
 function imPrompt(d){return 'Create a clean, friendly flat-vector cartoon illustration in a consistent style: thick dark outlines, soft pastel colours, gentle shading, a plain white background and a thin ground line. It is a memory-trick picture for a Hungarian learner of the English expression "'+plain(d.en||'')+'" (meaning in Hungarian: '+plain(d.hu||'')+'). One simple, funny scene that is easy to read at small size, landscape 3:2 format, family-friendly, characters fully clothed. IMPORTANT: absolutely no text, no letters, no numbers, no captions and no labels anywhere in the picture. Scene to draw (described in Hungarian): '+plain(d.cap||'')+(d.t1?' Memory idea: '+plain(d.t1):'')+(imCfg().style?' Additional style instructions from the app owner: '+imCfg().style:'');}
-async function imGenCf(d){var c=imCfg(),scene='';
-  try{var o=await gCall(gGet(),{sys:'You write image prompts. You get an English vocabulary expression, its Hungarian meaning and a Hungarian description of a funny memory-trick scene. Return JSON {"scene": "..."}: one concrete visual scene in English, at most 45 words, describing the characters, objects and the action to draw. The scene must not contain any text, letters, labels or captions. Do not mention art style.',user:JSON.stringify({expression:plain(d.en||''),meaning_hu:plain(d.hu||''),scene_hu:plain(d.cap||''),idea_hu:plain(d.t1||'')})});scene=String(o&&o.scene||'').slice(0,500);}catch(e){}
+async function imGenCf(d,sceneOv){var c=imCfg(),scene=sceneOv||'';
+  if(!scene)try{var o=await gCall(gGet(),{sys:'You write image prompts. You get an English vocabulary expression, its Hungarian meaning and a Hungarian description of a funny memory-trick scene. Return JSON {"scene": "..."}: one concrete visual scene in English, at most 45 words, describing the characters, objects and the action to draw. The scene must not contain any text, letters, labels or captions. Do not mention art style.',user:JSON.stringify({expression:plain(d.en||''),meaning_hu:plain(d.hu||''),scene_hu:plain(d.cap||''),idea_hu:plain(d.t1||'')})});scene=String(o&&o.scene||'').slice(0,500);}catch(e){}
   if(!scene)scene=plain(d.cap||'')+' '+plain(d.en||'');
   var prompt='Flat vector cartoon illustration, thick dark outlines, soft pastel colours, gentle shading, plain white background, thin ground line, one simple funny scene, family-friendly, characters fully clothed. No text, no letters, no numbers anywhere. Scene: '+scene+(c.style?' '+c.style:''),
     ctl=typeof AbortController!=='undefined'?new AbortController():null,tm=setTimeout(function(){if(ctl)ctl.abort();},120000);
@@ -6409,9 +6440,11 @@ async function imGenCf(d){var c=imCfg(),scene='';
     var r=await fetch(url,{method:'POST',headers:hd,body:JSON.stringify({prompt:prompt,model:c.cfm,width:768,height:512}),signal:ctl?ctl.signal:undefined}),j=await r.json().catch(function(){return {};});
     if(!r.ok||!j.image){var e=new Error(j.error||('HTTP '+r.status));e.status=r.status;if(r.ok)e.bad=1;throw e;}return {b64:j.image,m:j.mime||'image/jpeg'};}
   finally{clearTimeout(tm);}}
-async function imMake(d,key,model){var r=await imGenCf(d),blob=await imShrink(r.b64,r.m);return imStore(d,blob);}
-async function imStore(d,blob){var ab=await blob.arrayBuffer(),ts=Date.now();
+async function imMake(d,key,model,ov){var r=await imGenCf(d,ov&&ov.scene),blob=await imShrink(r.b64,r.m);return imStore(d,blob,ov&&{t1:ov.t1,cap:ov.cap});}
+async function imStore(d,blob,tx){var ab=await blob.arrayBuffer(),ts=Date.now();
+  try{var prev=await gtGetC('im|'+d.id);if(prev&&prev.b&&prev.b.byteLength>200){await gtPutC('imo|'+d.id,{b:prev.b,m:prev.m,v:prev.v,t:ts,x:{t1:d.t1||'',cap:d.cap||''}});IMO[d.id]=ts;}}catch(e){}
   await gtPutC('im|'+d.id,{b:ab,m:blob.type,v:ts});if(IM[d.id]){try{URL.revokeObjectURL(IM[d.id]);}catch(e){}}IM[d.id]=URL.createObjectURL(new Blob([ab],{type:blob.type}));
+  if(tx&&(tx.t1||tx.cap)){var nt=tx.t1||d.t1||'',nc=tx.cap||d.cap||'';if(nt!==(d.t1||'')||nc!==(d.cap||'')){MTO.c[d.id]={t1:nt,cap:nc,ts:ts};d.t1=nt;d.cap=nc;lsSet('szokartya-mtup','1');await mtSave();}}
   IMX.h[d.id]=ts;var p=imPending();if(p.indexOf(d.id)<0){p.push(d.id);imPendSet(p);}await imxSave();imRefresh(d.id);try{if(window.imGridR)window.imGridR();}catch(e){}return ab.byteLength;}
 function imErrKind(e){var s=e&&e.status,m=String((e&&e.message)||'');if(s===429||/quota|RESOURCE_EXHAUSTED|rate/i.test(m))return 'quota';if(s===401||s===403||/API key|key not valid|permission/i.test(m)||(e&&e.code==='nokey'))return 'key';if(e&&(e.bad||s===400))return 'bad';return 'tmp';}
 function imDone(n,why,qm){var d=imDay();d.n+=n;if(why==='quota'){d.q=1;d.qm=String(qm||'').slice(0,300);}imDaySet(d);}
@@ -6443,6 +6476,18 @@ window.imChain=function(why,tries){var cfg=imCfg();if(cfg.auto==='0'||!isAdm()||
   if(PG.run||PPBUSY){if(tries<40)setTimeout(function(){window.imChain(why,tries+1);},45000);return;}
   if(navigator.onLine===false||!imHasKey()||imRoom()<=0||!imCands().length)return;if(Date.now()-(window.__imLast||0)<1800000)return;
   window.__imLast=Date.now();try{klog('karmester','képek készítése indul (a fordítás után)');}catch(e){}var u=window.imUi;imRun(true,u);};
+document.addEventListener('click',function(e){var b=e.target.closest&&e.target.closest('.imid');if(!b||!isAdm())return;e.stopPropagation();e.preventDefault();
+  var id=b.dataset.id,d=null;DATA.forEach(function(x){if(x.id===id)d=x;});if(!d||IMR.run)return;if(!mtkOn()){toast5('Az új ötlet funkció ki van kapcsolva az admin oldalon.');return;}
+  if(!imHasKey()){toast5('A képhez kulcs vagy Képgenerálás jog kell (Képek, admin).');return;}
+  if(imDay().q){toast5('A mai képkeret elfogyott, holnap újra próbálhatod.');return;}
+  if(!confirm('Új memóriatrükköt és új képet készít a Gemini ehhez a kártyához. A régi kép és szöveg 100 napig visszaállítható. Folytatod?'))return;
+  b.disabled=true;b.textContent='Új ötlet készül...';IMR.run=true;
+  imIdea(d).then(function(ov){b.textContent='Kép készül...';return imMake(d,'x',null,ov);}).then(function(){imDone(1);return imUpload();}).then(function(m){toast5('Új ötlet és új kép kész.'+(m?' '+m:''));}).catch(function(er){if(imErrKind(er)==='quota')imDone(0,'quota',String(er&&er.message||er));toast5('Nem sikerült: '+String(er&&er.message||er).slice(0,110)+(er&&er.status===undefined&&!er.bad?' (az ötlethez a Gemini hozzáférés is kell)':''));try{imRefresh(id);}catch(x){}}).then(function(){IMR.run=false;});},true);
+document.addEventListener('click',function(e){var b=e.target.closest&&e.target.closest('.imbk');if(!b||!isAdm())return;e.stopPropagation();e.preventDefault();
+  var id=b.dataset.id,d=null;DATA.forEach(function(x){if(x.id===id)d=x;});if(!d||IMR.run)return;
+  if(!confirm('Visszaállítod az előző képet? A mostani kép lesz az „előző”, így újra átválthatsz rá.'))return;
+  b.disabled=true;b.textContent='Visszaállítás...';IMR.run=true;
+  imBack(d).then(function(){return imUpload();}).then(function(m){toast5('Az előző kép visszaállítva.'+(m?' '+m:''));}).catch(function(er){toast5('Nem sikerült: '+String(er&&er.message||er).slice(0,90));try{imRefresh(id);}catch(x){}}).then(function(){IMR.run=false;});},true);
 document.addEventListener('click',function(e){var b=e.target.closest&&e.target.closest('.imre');if(!b||!isAdm())return;e.stopPropagation();e.preventDefault();
   var id=b.dataset.id,d=null;DATA.forEach(function(x){if(x.id===id)d=x;});if(!d||IMR.run)return;var key=imHasKey()?'x':'';if(!key){toast5('A kép újragenerálásához kulcs kell (Képek, admin).');return;}
   if(imDay().q){toast5('A mai képkeret elfogyott, holnap újra próbálhatod.');return;}
@@ -6473,7 +6518,7 @@ document.addEventListener('click',function(e){var b=e.target.closest&&e.target.c
   cm.addEventListener('change',function(){imCfgSet('cfm',cm.value);});
   var sy=document.getElementById('imStyle'),gr=document.getElementById('imGrid'),ok=document.getElementById('imOk');sy.value=cfg.style||'';sy.addEventListener('change',function(){imCfgSet('style',sy.value.trim());});
   li.addEventListener('change',function(){imCfgSet('lim',li.value);stat();});au.addEventListener('change',function(){imCfgSet('auto',au.value);});
-  function grid(){var ids=[];DATA.forEach(function(d){if(IM[d.id])ids.push(d);});if(imCfg().ok==='1')ids=ids.slice(-6);gr.innerHTML=ids.map(function(d){var lb=imLabel(d);return '<figure class="imgi"><img src="'+IM[d.id]+'" alt=""><figcaption>'+esc(plain(d.en))+(lb?' · '+esc(lb):'')+'</figcaption><button type="button" class="imre" data-id="'+d.id+'">↻ Új kép</button></figure>';}).join('');ok.hidden=!(imCfg().ok!=='1'&&ids.length>0);}
+  function grid(){var ids=[];DATA.forEach(function(d){if(IM[d.id])ids.push(d);});if(imCfg().ok==='1')ids=ids.slice(-6);gr.innerHTML=ids.map(function(d){var lb=imLabel(d);return '<figure class="imgi"><img src="'+IM[d.id]+'" alt=""><figcaption>'+esc(plain(d.en))+(lb?' · '+esc(lb):'')+'</figcaption><button type="button" class="imre" data-id="'+d.id+'">↻ Új kép</button>'+imIdeaBtn(d.id)+imBackBtn(d.id)+'</figure>';}).join('');ok.hidden=!(imCfg().ok!=='1'&&ids.length>0);}
   window.imGridR=grid;
   function stat(){grid();var d=imDay(),c=imCands().length,tot=DATA.filter(function(x){return x.cap;}).length;st.textContent='Kész: '+(tot-c)+' / '+tot+' kártya. Ma: '+d.n+(+imCfg().lim>0?' / '+imCfg().lim:'')+' kép'+(d.q?' (a mai keret elfogyott)':'')+'.'+(imCfg().ok!=='1'?' Próbaüzem: az első 3 kép után megáll, jóváhagyásig nem tölti fel őket a Hangtárba.':'');}
   var ui={msg:function(t){ms.textContent=t;},bar:function(v){if(v<0){bar.hidden=true;}else{bar.hidden=false;bar.value=v;}},stat:stat};window.imUi=ui;window.imStat=stat;
@@ -6507,10 +6552,10 @@ document.addEventListener('click',function(e){var b=e.target.closest&&e.target.c
     imUpload().then(function(m){ms.textContent='Elmentve: '+n+' kép.'+(m?' '+m:' A Hangtárba feltöltve.');}).catch(function(e){ms.textContent='Elmentve: '+n+' kép. Feltöltési hiba: '+String(e&&e.message||e).slice(0,100);});});
   document.getElementById('imUp').addEventListener('click',function(){ms.textContent='Feltöltés...';imUpload().then(function(m){ms.textContent=m||'Feltöltve.';}).catch(function(e){ms.textContent='Feltöltési hiba: '+String(e&&e.message||e).slice(0,100);});});
   document.getElementById('imDl').addEventListener('click',function(){ms.textContent='Letöltés...';imxFetch(true).then(function(n){ms.textContent=n?'A jegyzék frissült: '+n+' új vagy módosult kép.':'Nincs újabb kép a Hangtárban.';stat();}).catch(function(e){ms.textContent='Letöltési hiba: '+String(e&&e.message||e).slice(0,100);});});
-  imxLoad().then(function(){stat();setTimeout(function(){imxFetch(false).then(function(){stat();}).catch(function(){});},6000);});
+  imxLoad().then(function(){stat();setTimeout(function(){imxFetch(false).then(function(){stat();}).catch(function(){});mtFetch(false).catch(function(){});},6000);});
 })();
 
-var APPV='v115';
+var APPV='v118';
 var PFRA='ABCDEFGHJKLMNPQRSTUVWXYZ23456789';
 function pfRecGen(){var u=crypto.getRandomValues(new Uint8Array(16)),k='';for(var i=0;i<16;i++)k+=PFRA[u[i]&31];return k;}
 function pfRecFmt(k){return String(k).replace(/(.{4})(?=.)/g,'$1-');}
@@ -6553,7 +6598,7 @@ async function pfSync(why,opt){opt=opt||{};var P=pfGet();if(!P||PFBUSY)return;va
   PFBUSY=true;var res='';
   try{var d=await pfAuth(P.cur,pw),mj=d.meta,dk=d.dk;
     if(mj.blocked){lsSet('szokartya-pfres','letiltva');klog('profil','a profil le van tiltva');if(window.kBar)kBar('pfblk','A profilodat az adminisztrátor letiltotta, a felhős mentés szünetel. Írhatsz neki, vagy törölheted a profilodat (Beállítások, Profil).','Üzenet a fejlesztőnek',function(){pfFeedback('');});return;}
-    lsSet('szokartya-ghkbg',(mj.ghk&&mj.adm)?'1':'');lsSet('szokartya-imgk',(mj.img&&mj.adm)?'1':'');var dd0=lsGet('szokartya-dev')==='1';lsSet('szokartya-dev',mj.dev?'1':'');applyRole();
+    lsSet('szokartya-ghkbg',(mj.ghk&&mj.adm)?'1':'');lsSet('szokartya-imgk',(mj.img&&mj.adm)?'1':'');lsSet('szokartya-mtk',mj.nmt?'0':'1');var dd0=lsGet('szokartya-dev')==='1';lsSet('szokartya-dev',mj.dev?'1':'');applyRole();
     var ad0=isAdm();lsSet('szokartya-adm',mj.adm?'1':'');if(ad0!==!!mj.adm){klog('profil',mj.adm?'hangkészítő (admin) jog megkapva':'a hangkészítő jog megszűnt');}applyRole();
     var gm0=lsGet('szokartya-gem')==='1';lsSet('szokartya-gem',mj.gem?'1':'');if(gm0!==!!mj.gem&&window.gRefresh){try{window.gRefresh();}catch(e){}if(mj.gem)klog('profil','a Gemini hozzáférés megérkezett');}if(gm0&&!mj.gem){window.PFGA=null;klog('profil','a Gemini hozzáférés megszűnt');}
     if(!mj.em&&pfEmGet(P.cur)&&!window.PFEMD){window.PFEMD=1;try{var ee=await pfEmEnc(pfEmGet(P.cur));if(ee){await pfCall('/meta',{fid:d.fid,wcode:d.wcode,meta:{wk_pw:mj.wk_pw,em:ee}});klog('profil','az e-mail cím titkosítva elmentve a profilhoz');}}catch(e){}}
