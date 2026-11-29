@@ -441,6 +441,8 @@ body:has(.rw) #kBars{display:none!important}
     <div class="vrow"><select id="imLim" aria-label="Napi képlimit"><option value="10">Naponta legfeljebb 10 kép</option><option value="25">Naponta legfeljebb 25 kép</option><option value="50">Naponta legfeljebb 50 kép</option><option value="100">Naponta legfeljebb 100 kép</option><option value="200">Naponta legfeljebb 200 kép</option><option value="0">Nincs saját limit (a Cloudflare kerete szab határt)</option></select></div>
     <div class="vrow"><select id="imAuto" aria-label="Automatikus indítás"><option value="1">Automatikus indítás: be (a fordítás után)</option><option value="0">Automatikus indítás: ki (csak gombbal)</option></select></div>
     <p class="msg" id="imStat"></p>
+    <div class="vrow"><button class="reset" id="imProbe" type="button">Képgenerálás próbája</button></div>
+    <p class="msg" id="imProbeMsg" role="status"></p>
     <div class="vrow"><button class="reset" id="imGo" type="button">Generálás</button><button class="reset" id="imStop" type="button" disabled>Leállítás</button></div>
     <progress id="imBar" max="100" value="0" hidden style="width:100%"></progress>
     <p class="msg" id="imMsg" role="status"></p>
@@ -6453,17 +6455,25 @@ async function imShrink(b64,mime){var blob=await (await fetch('data:'+(mime||'im
 async function imShrinkBlob(blob){var bm=await createImageBitmap(blob),W=640,s=Math.min(1,W/bm.width),w=Math.round(bm.width*s),h=Math.round(bm.height*s),cv=document.createElement('canvas');cv.width=w;cv.height=h;var cx=cv.getContext('2d');cx.fillStyle='#fff';cx.fillRect(0,0,w,h);cx.drawImage(bm,0,0,w,h);
   var out=await new Promise(function(r){cv.toBlob(r,'image/webp',0.82);});if(!out||out.type!=='image/webp')out=await new Promise(function(r){cv.toBlob(r,'image/jpeg',0.86);});return out;}
 function imPrompt(d){return 'Create a clean, friendly flat-vector cartoon illustration in a consistent style: thick dark outlines, soft pastel colours, gentle shading, a plain white background and a thin ground line. It is a memory-trick picture for a Hungarian learner of the English expression "'+plain(d.en||'')+'" (meaning in Hungarian: '+plain(d.hu||'')+'). One simple, funny scene that is easy to read at small size, landscape 3:2 format, family-friendly, characters fully clothed. IMPORTANT: absolutely no text, no letters, no numbers, no captions and no labels anywhere in the picture. Scene to draw (described in Hungarian): '+plain(d.cap||'')+(d.t1?' Memory idea: '+plain(d.t1):'')+(imCfg().style?' Additional style instructions from the app owner: '+imCfg().style:'');}
+async function imCfFetch(body,signal){var c=imCfg(),url=c.cfurl,hd={'Content-Type':'application/json','X-Key':c.cfkey};
+  if(!(c.cfurl&&c.cfkey)){var P=pfGet();if(!P||!imProxy())throw Object.assign(new Error('A képgenerálás nincs bekapcsolva ennél a profilnál.'),{status:403});
+    if(!window.PFGA||window.PFGA.n!==P.cur){var pw=lsGet('szokartya-pfpw-'+pfNk(P.cur));if(!pw)throw Object.assign(new Error('A profil jelszava nincs elmentve ezen a telefonon'),{status:401});var dd=await pfPw(P.cur,pw);window.PFGA={n:P.cur,fid:dd.fid,wc:dd.wcode};}
+    url=pfUrl()+'/img';hd={'Content-Type':'application/json','X-Fid':window.PFGA.fid,'X-Wc':window.PFGA.wc};}
+  return fetch(url,{method:'POST',headers:hd,body:JSON.stringify(body),signal:signal});}
+function imVia(){var c=imCfg();return (c.cfurl&&c.cfkey)?'saját Worker ('+c.cfurl.replace(/^https?:\/\//,'')+')':'profil Worker (/img)';}
+function imRaw(e){var m=String((e&&e.message)||e||'');return (e&&e.status?'HTTP '+e.status+': ':'')+m;}
+async function imProbe(){var c=imCfg(),t0=Date.now(),o={via:imVia()};
+  try{var r=await imCfFetch({prompt:'a small red circle on a plain white background',model:c.cfm,width:256,height:256},null),j=await r.json().catch(function(){return {};});o.status=r.status;o.ms=Date.now()-t0;
+    if(r.ok&&j.image){o.ok=1;o.kb=Math.round(j.image.length*0.75/1024);var dq=imDay();if(dq.q){dq.q=0;dq.qm='';imDaySet(dq);}}else{o.err=j.error||'üres válasz';if(/4006|neuron|daily free allocation|quota/i.test(o.err))imDone(0,'quota','HTTP '+r.status+': '+o.err);}}
+  catch(e){o.err=imRaw(e);o.status=e&&e.status||0;}
+  return o;}
 async function imGenCf(d,sceneOv){var c=imCfg(),scene=sceneOv||'';
   if(!scene)try{var o=await gCall(gGet(),{sys:'You write image prompts. You get an English vocabulary expression, its Hungarian meaning and a Hungarian description of a funny memory-trick scene. Return JSON {"scene": "..."}: one concrete visual scene in English, at most 45 words, describing the characters, objects and the action to draw. The scene must not contain any text, letters, labels or captions. Do not mention art style.',user:JSON.stringify({expression:plain(d.en||''),meaning_hu:plain(d.hu||''),scene_hu:plain(d.cap||''),idea_hu:plain(d.t1||'')})});scene=String(o&&o.scene||'').slice(0,500);}catch(e){}
   if(!scene)scene=plain(d.cap||'')+' '+plain(d.en||'');
   var prompt='Flat vector cartoon illustration, thick dark outlines, soft pastel colours, gentle shading, plain white background, thin ground line, one simple funny scene, family-friendly, characters fully clothed. No text, no letters, no numbers anywhere. Scene: '+scene+(c.style?' '+c.style:''),
     ctl=typeof AbortController!=='undefined'?new AbortController():null,tm=setTimeout(function(){if(ctl)ctl.abort();},120000);
-  try{var url=c.cfurl,hd={'Content-Type':'application/json','X-Key':c.cfkey};
-    if(!(c.cfurl&&c.cfkey)){var P=pfGet();if(!P||!imProxy())throw Object.assign(new Error('A képgenerálás nincs bekapcsolva ennél a profilnál.'),{status:403});
-      if(!window.PFGA||window.PFGA.n!==P.cur){var pw=lsGet('szokartya-pfpw-'+pfNk(P.cur));if(!pw)throw Object.assign(new Error('A profil jelszava nincs elmentve ezen a telefonon'),{status:401});var dd=await pfPw(P.cur,pw);window.PFGA={n:P.cur,fid:dd.fid,wc:dd.wcode};}
-      url=pfUrl()+'/img';hd={'Content-Type':'application/json','X-Fid':window.PFGA.fid,'X-Wc':window.PFGA.wc};}
-    var r=await fetch(url,{method:'POST',headers:hd,body:JSON.stringify({prompt:prompt,model:c.cfm,width:768,height:512}),signal:ctl?ctl.signal:undefined}),j=await r.json().catch(function(){return {};});
-    if(!r.ok||!j.image){var e=new Error(j.error||('HTTP '+r.status));e.status=r.status;if(r.ok)e.bad=1;throw e;}return {b64:j.image,m:j.mime||'image/jpeg'};}
+  try{var r=await imCfFetch({prompt:prompt,model:c.cfm,width:768,height:512},ctl?ctl.signal:undefined),j=await r.json().catch(function(){return {};});
+    if(!r.ok||!j.image){var e=new Error(j.error||('üres válasz'));e.status=r.status;if(r.ok)e.bad=1;throw e;}return {b64:j.image,m:j.mime||'image/jpeg'};}
   finally{clearTimeout(tm);}}
 async function imMake(d,key,model,ov){var r=await imGenCf(d,ov&&ov.scene),blob=await imShrink(r.b64,r.m);return imStore(d,blob,ov&&{t1:ov.t1,cap:ov.cap});}
 async function imApply(d,ab,mime,tx,ts){
@@ -6477,9 +6487,9 @@ async function imStore(d,blob,tx){var ab=await blob.arrayBuffer(),ts=Date.now(),
       while(H.l.length>IMH_MAX){H.l.shift();H.c--;}
       await gtPutC(IMHK+d.id,H);imhSet(d.id,H);}}catch(e){}
   await imApply(d,ab,mime,tx,ts);return ab.byteLength;}
-function imErrKind(e){var s=e&&e.status,m=String((e&&e.message)||'');if(s===429||/quota|RESOURCE_EXHAUSTED|rate/i.test(m))return 'quota';if(s===401||s===403||/API key|key not valid|permission/i.test(m)||(e&&e.code==='nokey'))return 'key';if(e&&(e.bad||s===400))return 'bad';return 'tmp';}
-function imDone(n,why,qm){var d=imDay();d.n+=n;if(why==='quota'){d.q=1;d.qa=Date.now();d.qm=String(qm||'').slice(0,300);}imDaySet(d);}
-function imQHint(m){m=String(m||'');return /neuron|allocation|4006/i.test(m)?' A Cloudflare napi ingyenes kerete (10 000 neuron) elfogyott, a helyi idő szerinti '+imResetTxt()+'-kor újraindul.':'';}
+function imErrKind(e){var s=e&&e.status,m=String((e&&e.message)||'');if(s===429||/quota|RESOURCE_EXHAUSTED|rate.?limit|4006|daily free allocation/i.test(m))return 'quota';if(s===401||s===403||/API key|key not valid|permission/i.test(m)||(e&&e.code==='nokey'))return 'key';if(e&&(e.bad||s===400))return 'bad';return 'tmp';}
+function imDone(n,why,qm){var d=imDay();d.n+=n;if(why==='quota'){d.q=1;d.qa=Date.now();d.qm=String(qm||'').slice(0,400);}imDaySet(d);}
+function imQHint(m){m=String(m||'');return /neuron|allocation|4006/i.test(m)?' Tipp (az app javaslata, nem a Cloudflare üzenete): a Cloudflare napi ingyenes kerete (10 000 neuron) elfogyott, a helyi idő szerinti '+imResetTxt()+'-kor újraindul. Ha a frissülés után is ezt írja, a Cloudflare oldalán késik a nullázás (több felhasználónál is előfordult), ilyenkor órákkal később vagy másnap reggel próbáld újra a Generálás gombbal.':'';}
 window.imMsgHook=null;
 async function imRun(auto,ui){if(IMR.run||!isAdm())return;ui=ui||{msg:function(){},bar:function(){},stat:function(){}};
   if(!auto){var dq=imDay();if(dq.q){dq.q=0;imDaySet(dq);}}
@@ -6487,19 +6497,19 @@ async function imRun(auto,ui){if(IMR.run||!isAdm())return;ui=ui||{msg:function()
   var room=imRoom(),c=imCands(),list=c.slice(0,Math.min(room,c.length));
   if(!c.length){ui.msg('Minden kártyához van kép.');return;}
   if(!list.length&&cfg.ok!=='1'&&!imDay().q){ui.msg('A 3 próbakép kész. Nézd át őket lent, és ha tetszenek, nyomd meg a „Jóváhagyom” gombot.');return;}
-  if(!list.length){var dm=imDay();ui.msg('A mai keret elfogyott ('+dm.n+' kép), a Karmester holnap folytatja. A Generálás gombbal újra próbálhatod.'+(dm.qm?' A szolgáltató válasza: „'+dm.qm+'”':'')+imQHint(dm.qm));return;}
+  if(!list.length){var dm=imDay();ui.msg((dm.qm?'A Cloudflare utolsó válasza: „'+dm.qm+'”. ':'')+'Ma '+dm.n+' kép készült. A Generálás gombbal újra próbálhatod.'+imQHint(dm.qm));return;}
   IMR.run=true;IMR.ctl={cancel:0};window.__imRun=true;try{wake();}catch(e){}
   if(auto){try{toast5('Képek készülnek a háttérben: legfeljebb '+list.length);}catch(e){}}
   var done=0,fail=0,why='',et='',t0=Date.now();try{klog('képek','indul: '+list.length+' kártya');}catch(e){}
   for(var i=0;i<list.length&&!IMR.ctl.cancel&&!why;i++){var d=list[i],ok=false;
     for(var at=0;at<3&&!ok&&!why&&!IMR.ctl.cancel;at++){
       try{await imMake(d,key);ok=true;done++;imDone(1);}
-      catch(e){var k=imErrKind(e);et=String(e&&e.message||e).slice(0,260);if(k==='quota'){why='quota';imDone(0,'quota',et);}else if(k==='key')why='key';else if(k==='bad'){fail++;try{klog('képek','kihagyva ('+d.id+'): '+String(e.message).slice(0,80));}catch(x){}break;}else{await new Promise(function(r){setTimeout(r,8000*(at+1));});}}}
+      catch(e){var k=imErrKind(e);et=imRaw(e).slice(0,300);if(k==='quota'){why='quota';imDone(0,'quota',et);}else if(k==='key')why='key';else if(k==='bad'){fail++;try{klog('képek','kihagyva ('+d.id+'): '+String(e.message).slice(0,80));}catch(x){}break;}else{await new Promise(function(r){setTimeout(r,8000*(at+1));});}}}
     ui.bar(100*(i+1)/list.length);var el=Date.now()-t0;ui.msg('Képek: '+(i+1)+' / '+list.length+(fail?' · kihagyva: '+fail:'')+(i>1?' · még kb. '+Math.round(el/(i+1)*(list.length-i-1)/60000)+' perc':''));
     if(done&&done%10===0){try{await imUpload();}catch(e){}}}
   var tx='';try{var ue=await imUpload();tx=ue?' '+ue:(done?' A Hangtárba feltöltve.':'');}catch(e){tx=' Feltöltési hiba: '+String(e&&e.message||e).slice(0,100)+' (a képek megvannak ezen az eszközön, a következő futásnál újra próbálja).';}
   IMR.run=false;window.__imRun=false;ui.bar(-1);
-  var rest=imCands().length,txt=(why==='quota'?'Megállt: elfogyott a napi keret. ':why==='key'?'Megállt: a Worker kulcsa nem jó vagy nincs jogosultsága. ':IMR.ctl.cancel?'Leállítva. ':'Kész. ')+done+' kép elkészült'+(fail?', '+fail+' kihagyva':'')+'. Hátra: '+rest+' kártya.'+(why||(fail&&!done)?' A szolgáltató válasza: „'+et+'”.':'')+(why==='quota'?imQHint(et):'')+tx;
+  var rest=imCands().length,txt=(why||(fail&&!done)?'A Cloudflare válasza: „'+et+'”. ':'')+(why==='quota'?'Megállt, mert a szolgáltató elutasította a kérést. ':why==='key'?'Megállt: a Worker kulcsa nem jó vagy nincs jogosultsága. ':IMR.ctl.cancel?'Leállítva. ':'Kész. ')+done+' kép elkészült'+(fail?', '+fail+' kihagyva':'')+'. Hátra: '+rest+' kártya.'+(why==='quota'?imQHint(et):'')+tx;
   ui.msg(txt);ui.stat();try{klog('képek','vége: '+done+' kész'+(why?'; '+why:''));}catch(e){}
   if(auto&&done){try{var t2=imCfg().ok!=='1'?'Elkészült a '+done+' próbakép. Nézd át őket a Beállítások → Képek résznél. Ha tetszenek, nyomd meg a „Jóváhagyom” gombot, és a Karmester elkészíti a többit.':'Képek: '+done+' új kép kész'+(rest?', még '+rest+' kártyára vár a következő napokban.':', minden kártyának van képe.');if(!kModal('imdone','Kész',t2,[{t:'Rendben',fn:function(){}}]))toast5(t2);}catch(e){}}
   else if(auto&&why){try{var t3='A képek készítése megállt. '+(why==='quota'?'Elfogyott a napi keret.':'A Worker kulcsa nem jó.')+' '+et.slice(0,160)+imQHint(et);if(!kModal('imerr','Képek',t3,[{t:'Rendben',fn:function(){}}]))toast5(t3);}catch(e){}}}
@@ -6569,6 +6579,10 @@ document.addEventListener('click',function(e){var b=e.target.closest&&e.target.c
   function stat(){grid();var d=imDay(),c=imCands().length,tot=DATA.filter(function(x){return x.cap;}).length;st.textContent='Kész: '+(tot-c)+' / '+tot+' kártya. Ma: '+d.n+(+imCfg().lim>0?' / '+imCfg().lim:'')+' kép'+(d.q?' (a mai keret elfogyott)':'')+'.'+(imCfg().ok!=='1'?' Próbaüzem: az első 3 kép után megáll, jóváhagyásig nem tölti fel őket a Hangtárba.':'');}
   var ui={msg:function(t){ms.textContent=t;},bar:function(v){if(v<0){bar.hidden=true;}else{bar.hidden=false;bar.value=v;}},stat:stat};window.imUi=ui;window.imStat=stat;
   function show(){box.hidden=!isAdm();stat();}window.imShow=show;show();var _ar=applyRole;applyRole=function(){var r=_ar.apply(this,arguments);try{show();}catch(e){}return r;};
+  var pbtn=document.getElementById('imProbe'),pmsg=document.getElementById('imProbeMsg');
+  pbtn.addEventListener('click',async function(){if(!imHasKey()){pmsg.textContent='Nincs megadva Worker cím és kulcs, és a profilodnál nincs bekapcsolva a Képgenerálás.';return;}pbtn.disabled=true;pmsg.textContent='Próba folyamatban (1 kis kép, kb. 30 neuron)...';
+    var o=await imProbe();pbtn.disabled=false;
+    pmsg.textContent=o.ok?'✓ A Cloudflare képet adott vissza (HTTP '+o.status+', '+(o.ms/1000).toFixed(1)+' mp, kb. '+o.kb+' KB). Útvonal: '+o.via+'. A keret működik, a „keret elfogyott" jelzés törölve.':'A Cloudflare eredeti válasza'+(o.status?' (HTTP '+o.status+')':'')+': „'+o.err+'”. Útvonal: '+o.via+'.';stat();});
   go.addEventListener('click',function(){if(KRUN||PG.run||PPBUSY||window.__trRun){ms.textContent='Most más folyamat fut (hangok vagy fordítás), a képek utánuk indulnak. Próbáld újra később, vagy hagyd a Karmesterre.';return;}go.disabled=true;sp.disabled=false;imRun(false,ui).then(function(){go.disabled=false;sp.disabled=true;stat();});});
   sp.addEventListener('click',function(){if(IMR.ctl)IMR.ctl.cancel=1;});
   ok.addEventListener('click',function(){imCfgSet('ok','1');ms.textContent='Jóváhagyva. A Karmester elkészíti a többit; a próbaképek feltöltése...';stat();imUpload().then(function(m){ms.textContent=m||'A próbaképek feltöltve, a többi a Karmesterrel folytatódik.';try{window.imChain&&window.imChain('jóváhagyás után',0);}catch(e){}}).catch(function(e){ms.textContent='Feltöltési hiba: '+String(e&&e.message||e).slice(0,100);});});
@@ -6601,7 +6615,7 @@ document.addEventListener('click',function(e){var b=e.target.closest&&e.target.c
   imxLoad().then(function(){stat();setTimeout(function(){imxFetch(false).then(function(){stat();}).catch(function(){});mtFetch(false).catch(function(){});},6000);});
 })();
 
-var APPV='v121';
+var APPV='v123';
 var PFRA='ABCDEFGHJKLMNPQRSTUVWXYZ23456789';
 function pfRecGen(){var u=crypto.getRandomValues(new Uint8Array(16)),k='';for(var i=0;i<16;i++)k+=PFRA[u[i]&31];return k;}
 function pfRecFmt(k){return String(k).replace(/(.{4})(?=.)/g,'$1-');}
