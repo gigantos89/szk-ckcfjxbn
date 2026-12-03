@@ -420,7 +420,7 @@ body:has(.rw) #kBars{display:none!important}
     <details class="backup" id="trBox" hidden><summary>Szavak fordítása (példamondatok, admin)</summary>
     <p>A Gemini kártyánként egyszer elkészíti a példamondat szavainak és kifejezéseinek mondatbeli magyar jelentését. A kész táblázatot a Hangtárba menti, a többi felhasználó onnan tölti le. Csak admin generálhat. A táblázatot CSV-ben letöltheted (Excelben megnyitható), javíthatod, és visszatöltheted; a kézzel javított sorokat az újragenerálás nem írja felül.</p>
     <div class="vrow"><select id="trLim" aria-label="Generálási limit"><option value="10">Egy futásban: 10 kártya</option><option value="25">Egy futásban: 25 kártya</option><option value="50">Egy futásban: 50 kártya</option><option value="100">Egy futásban: 100 kártya</option><option value="200">Egy futásban: 200 kártya</option><option value="0">Egy futásban: az összes hiányzó</option></select></div>
-    <div class="vrow"><select id="trAuto" aria-label="Automatikus indítás"><option value="1">Automatikus indítás adminként: bekapcsolva (a hangok után a Karmester indítja)</option><option value="0">Automatikus indítás: kikapcsolva (csak a Generálás gombbal)</option></select></div>
+    <p class="msg">Automatikus indítás: mindig be van kapcsolva. A Karmester az app minden indításakor, előjövetelekor és 20 percenként ellenőrzi, és pótolja a hiányzó vagy hibás fordításokat, hogy ne maradjon hiány.</p>
     <p class="msg" id="trStat"></p>
     <div class="vrow"><button class="reset" id="trGo" type="button">Generálás</button><button class="reset" id="trStop" type="button" disabled>Leállítás</button></div>
     <progress id="trBar" max="100" value="0" hidden style="width:100%"></progress>
@@ -4824,6 +4824,7 @@ var WTSRC='([^\\s\\p{L}\\p{N}]*)([\\p{L}\\p{N}]+(?:[\'’\\-][\\p{L}\\p{N}]+)*)(
 function wtRe(){return new RegExp(WTSRC,'gu');}
 function wtToks(t){var a=[],m,re=wtRe();while((m=re.exec(t)))a.push(m[2]);return a;}
 function wtHash(d){return hsHash(plain(d.back||''));}
+function trCovers(e,N){if(!e||!Array.isArray(e.u))return false;var m=[];e.u.forEach(function(u){(u[0]||[]).forEach(function(i){m[i]=1;});});for(var i=0;i<N;i++)if(!m[i])return false;return true;}
 function wtPhraseOf(cores,idx){var s='',p=-2;idx.forEach(function(i){s+=(p===-2?'':(i===p+1?' ':' … '))+cores[i];p=i;});return s;}
 function wtWrap(p){var n=0,tw=document.createTreeWalker(p,NodeFilter.SHOW_TEXT),nodes=[],x;while((x=tw.nextNode()))nodes.push(x);
   nodes.forEach(function(nd){var t=nd.nodeValue,re=wtRe(),m,last=0,fr=document.createDocumentFragment(),any=false;
@@ -4847,6 +4848,10 @@ function wtTap(el){if(!WT.ok||!WTON)return;var i=+el.getAttribute('data-i'),k=WT
   var b=face.querySelector('.wbar');if(b){var ph=wtPhraseOf(WT.cores,u[0]),lm=u[1]&&u[1].toLowerCase()!==ph.toLowerCase()?esc(u[1])+' · ':'';
     b.innerHTML='<span class="w1"><b>'+esc(ph)+'</b> → '+esc(u[2])+'</span><span class="w2">'+lm+(u[3]?'szó szerint: '+esc(u[3]):'')+'</span>';}
   fit();}
+function wtMissBtn(d,dir){try{if(!WTON||WT.ok||!d||!wtToks(plain(d.back||'')).length)return;if(!isAdm()){if(Date.now()-(window.__trPull||0)>10800000){window.__trPull=Date.now();trFetch(true).catch(function(){});}return;}if(!window.trOne)return;var p=stage.querySelector('.face.back .sent');if(!p||stage.querySelector('.wtmiss'))return;
+  var w=document.createElement('div');w.className='wtmiss';w.style.cssText='margin:6px 0;text-align:center';var bt=document.createElement('button');bt.type='button';bt.className='reset';bt.textContent='🔤 Szavak fordítása ehhez a kártyához';var ms=document.createElement('div');ms.className='msg';ms.style.fontSize='.8rem';w.appendChild(bt);w.appendChild(ms);p.parentNode.insertBefore(w,p.nextSibling);
+  bt.addEventListener('click',function(e){e.stopPropagation();bt.disabled=true;ms.textContent='Készül...';window.trOne(d).then(function(tx){wtInit(d,dir);if(WT.ok){w.remove();}else ms.textContent='Elkészült, de a mondattal nem illeszthető össze.';if(tx)try{toast5(tx);}catch(e){}}).catch(function(er){bt.disabled=false;ms.textContent=String(er&&er.message||er).slice(0,160);});});
+  w.addEventListener('click',function(e){e.stopPropagation();});}catch(e){}}
 function wtLate(){try{if(typeof cur==='number'&&cur>=0&&document.getElementById('drag')&&!WT.ok&&!document.querySelector('#drag .wtk'))wtInit(DATA[cur],effDir());}catch(e){}}
 async function trPack(o){var u=new TextEncoder().encode(JSON.stringify(o));try{if(window.CompressionStream){var b=new Uint8Array(await new Response(new Blob([u]).stream().pipeThrough(new CompressionStream('gzip'))).arrayBuffer()),r=new Uint8Array(b.length+1);r[0]=1;r.set(b,1);return r;}}catch(e){}var r2=new Uint8Array(u.length+1);r2[0]=0;r2.set(u,1);return r2;}
 async function trUnpack(buf){var u=new Uint8Array(buf);if(u.length<2)return null;var body=u.subarray(1);if(u[0]===1)body=new Uint8Array(await new Response(new Blob([body]).stream().pipeThrough(new DecompressionStream('gzip'))).arrayBuffer());return JSON.parse(new TextDecoder().decode(body));}
@@ -4888,7 +4893,7 @@ function render(){
   '<div class="face front">'+band(d)+'<div class="body">'+faceFront(d)+'</div></div>'+
   '<div class="face back">'+band(d)+'<div class="body"><p class="term"><b>'+d.en+'</b><button type="button" class="say" aria-label="Kiejtés meghallgatása">'+SAYSVG+'</button></p>'+(dir!=='hu'?'<p class="hu2">'+d.hu+(HUC!=='0'?'<button type="button" class="say sayhu" aria-label="Magyar kifejezés meghallgatása">'+SAYSVG+'</button>':'')+'</p>':'')+'<div id="res"></div><p class="sent">'+d.back+'</p>'+
   picHtml(d)+tricksHtml(d)+'</div></div></div></div></div>';
-  setRates();bindDrag();fit();wtInit(d,dir);
+  setRates();bindDrag();fit();wtInit(d,dir);wtMissBtn(d,dir);
   stage.querySelectorAll('.say').forEach(function(b){if(!('speechSynthesis' in window)){b.remove();return;}b.addEventListener('click',function(){if(b.classList.contains('sayhu')){cardSayHu();return;}speak(b.classList.contains('sayf')?sayText(DATA[cur]):sayTarget(DATA[cur]));});});
   stage.querySelectorAll('.star').forEach(function(b){b.addEventListener('click',function(){
     var c=S(DATA[cur].id);c.s=c.s?0:1;c.t=Date.now();save();
@@ -5648,7 +5653,7 @@ async function kHealth(){
     else if(!pw)add('pw','err','A profil jelszava nincs ezen az eszközön, a szinkron nem működik.','Profil betöltése',function(){var b=document.getElementById('pfJoin');if(b)b.click();});
     else if(/^hiba/.test(res)&&onl)add('sync','warn','A felhős mentés hibát jelzett: '+res.slice(0,80),'Szinkron most',function(){return pfSync('ellenőrzés');});
     else if(res==='nincs profil szerver beállítva')add('srv','err','Nincs beállítva a profil szerver címe.');
-    else if(ok&&onl&&Date.now()-ok>3*86400000)add('old','warn','A haladásod már több mint 3 napja nem mentődött a felhőbe.','Szinkron most',function(){return pfSync('ellenőrzés');});}
+    else if(ok&&onl&&lsGet('szokartya-pfd')==='1'&&Date.now()-ok>3*86400000)add('old','warn','A haladásod változott, de már több mint 3 napja nem mentődött a felhőbe.','Szinkron most',function(){return pfSync('ellenőrzés');});}
   try{if(!('speechSynthesis' in window))add('tts','err','Ez a böngésző nem tud felolvasni.');else{var vv=speechSynthesis.getVoices()||[];if(vv.length&&!vv.some(function(v){return /^en/i.test(v.lang);}))add('ttsen','warn','A telefonon nincs angol hang, tartalék nélkül a Piper hang hiánya esetén nem szól semmi.');}}catch(e){}
   try{var cv=cvGet();if(cv.mic==='1'||cv.conv==='1'){if(!SRC)add('sr','warn','A hangfelismerés nem elérhető ebben a böngészőben (Chrome kell).');
     else if(navigator.permissions&&navigator.permissions.query){var pm=await navigator.permissions.query({name:'microphone'}).catch(function(){return null;});if(pm&&pm.state==='denied')add('mic','warn','A mikrofon tiltva van: Chrome, a cím melletti ikon, Webhely beállítások, Mikrofon: Engedélyezés.');}}}catch(e){}
@@ -5668,6 +5673,7 @@ async function kHealth(){
       else add('gapu','info','A hangtárban még nincs minden hang kész ('+hs.gap+'), addig a telefon hangja szól. Az admin pótolja.');}}
   if(adm){
     var mn=kModelsMissing();if(mn.n)add('models','warn','Hangmodellek letöltése szükséges ('+mn.txt+'), enélkül nem tudsz hangot készíteni.','Mind letöltése',function(){return kModelsAll(false);});
+    try{if(WTON&&window.trCands&&TR){var tc=window.trCands();if(tc.list.length)add('trm','warn','A szófordítás '+tc.list.length+' kártyánál hiányzik vagy elavult (kész: '+tc.ok+' / '+tc.tot+'). Magától is elkészül, ha az app nyitva van.','Elkészítés most',function(){return window.trRunNow();});}}catch(e){}
     if(!hsHasKey())add('ghk','warn','Nincs megadva a GitHub kulcs, a hangokat nem tudod feltölteni.','Kulcs megadása',kOpenHs);
     else{var gc=null;try{gc=JSON.parse(lsGet('szokartya-hlth-gh')||'null');}catch(e){}
       if(onl&&(!gc||Date.now()-gc.t>86400000||(gc.bg!==!(lsGet(HST)||'')))){if(!(lsGet(HST)||'')){try{var rb=await hsApi('manifest.json?ref=main');gc={t:Date.now(),s:rb.status===404?200:rb.status,push:true,bg:true};lsSet('szokartya-hlth-gh',JSON.stringify(gc));}catch(e){}}else try{var c=hsCfg(),rr=await fetch('https://api.github.com/repos/'+c.o+'/'+c.r,{headers:{'Accept':'application/vnd.github+json','Authorization':'Bearer '+lsGet(HST)}}),jj=await rr.json().catch(function(){return {};});gc={t:Date.now(),s:rr.status,push:!!(jj.permissions&&jj.permissions.push),bg:false};lsSet('szokartya-hlth-gh',JSON.stringify(gc));}catch(e){}}
@@ -5719,7 +5725,7 @@ async function kRun(why){
     setTimeout(function(){kHealthRun(why);},4000);
     try{if(navigator.serviceWorker){var rg=await navigator.serviceWorker.getRegistration();if(rg)rg.update().catch(function(){});}}catch(e){}
     if(navigator.onLine===false){klog('hálózat','nincs kapcsolat');return;}
-    var rp=netCheck(),mp=hsMan(),r=await rp;try{if(pfGet()){await pfSync('karmester',{pull:true});svRefresh();var ok0=parseInt(lsGet('szokartya-pfok')||'0',10);if(lsGet('szokartya-pfd')==='1'&&Date.now()-ok0>86400000&&window.kBar)kBar('pfrem','Több mint egy napja nem mentettél felhőbe.','Mentés felhőbe',function(){svCloud();});}}catch(e){}try{if(!pfGet()&&(lsGet('szokartya-inv')||lsGet('szokartya-dc'))&&window.kBar)kBar('invw','Még nincs profilod. A meghívód kész, hozd létre, hogy a haladásod mentve legyen.','Profil létrehozása',function(){pfNew(function(){});});}catch(e){}try{await pfGate();}catch(e){}try{await kNews();}catch(e){}try{kModelsAuto();}catch(e){}try{gTick('karmester');}catch(e){}if(!r.ok&&r.unk&&Date.now()-KWIFI<21600000){r.ok=true;r.cur='wifi (te megerősítetted)';}if(!r.ok&&r.cur==='mobilnet'&&Date.now()-KMOB<600000){r.ok=true;r.cur='mobilnet (te engedélyezted)';}klog('hálózat',r.cur+(r.ok?' (rendben)':' ('+r.why+')'));
+    var rp=netCheck(),mp=hsMan(),r=await rp;try{if(pfGet()){var pres=await pfSync('karmester',{pull:true});svRefresh();var ok0=parseInt(lsGet('szokartya-pfok')||'0',10);if(pres==='mentetlen változás'&&lsGet('szokartya-pfd')==='1'&&Date.now()-ok0>259200000&&window.kBar)kBar('pfrem','Több mint három napja nem mentettél felhőbe, és közben változott a haladásod.','Mentés felhőbe',function(){svCloud();});}}catch(e){}try{if(!pfGet()&&(lsGet('szokartya-inv')||lsGet('szokartya-dc'))&&window.kBar)kBar('invw','Még nincs profilod. A meghívód kész, hozd létre, hogy a haladásod mentve legyen.','Profil létrehozása',function(){pfNew(function(){});});}catch(e){}try{await pfGate();}catch(e){}try{await kNews();}catch(e){}try{kModelsAuto();}catch(e){}try{gTick('karmester');}catch(e){}if(!r.ok&&r.unk&&Date.now()-KWIFI<21600000){r.ok=true;r.cur='wifi (te megerősítetted)';}if(!r.ok&&r.cur==='mobilnet'&&Date.now()-KMOB<600000){r.ok=true;r.cur='mobilnet (te engedélyezted)';}klog('hálózat',r.cur+(r.ok?' (rendben)':' ('+r.why+')'));
     if(isAdm()&&lsGet(PPDEC)==='go'&&!ppAllHave()){if(r.ok){klog('hangmodell','a megszakadt letöltés folytatódik');ppStartAll();return;}kBar('ppr','A hangmodell letöltése megszakadt.','Folytatás',ppOfferGo,function(){});}
     if(isAdm()&&!lsGet(PPDEC)&&!ppAllHave()&&!window.__ppfirst){window.__ppfirst=1;if(r.ok){klog('hangmodell','első indítás: a hangmodellek letöltése wifin');ppStartAll();return;}kModal('ppf','Hangmodellek letöltése','A magyar mondatok és a Szabad beszélgetés hangjához le kell tölteni a Piper hangmodelleket (kb. 190 MB). A kész hangfájlokat a GitHubról töltöm le. Jelenlegi kapcsolat: '+r.cur+'. Wifin érdemes letölteni.',[{t:'Letöltés most',fn:ppOfferGo},{t:'Wifin majd magától',fn:function(){}},{t:'Nem kérem',fn:function(){lsSet(PPDEC,'skip');}}]);}
     await kHang(r,await mp);
@@ -5749,7 +5755,7 @@ try{if(navigator.connection&&navigator.connection.addEventListener)navigator.con
   var CH={v69:'Hangok a privát tárból, a Worker közvetítésével',v70:'Gemini automatikus modellváltás, mikrofon-segítség, Karmester Gemini napló',v71:'Verzió-követő, GitHub kulcs háttérben (admin), „minden szó" a Hallgatásban, mai haladás törlése',v72:'Hallgatás: alapból a letöltött Piper hang',v73:'Gemini: modelllista automatikus lekérése, rossz modellek kihagyása, hibakód kiírása',v74:'Gemini admin hozzáférés: állapotsor, közös kulcs azonosítója, Worker CORS javítás',v75:'Mikrofon: csendes felvétel; a hang csak küldéskor vagy hosszabb csend után megy a Geminihez',v76:'Gemini állapotsor: utolsó sikeres hívás ideje, használt modell',v77:'Beszélgetés: adaptív szövegdoboz, az oldallal együtt növő beszélgetés',v78:'Hangos beszélgetés: a szövegdoboz beküldés után kiürül',v79:'Hangparancsok a „Hallgatlak" alatt, a beállításokból kikerültek',v80:'Gemini hang: modellválasztás a Google listájából, működő modellre váltás',v81:'Egészség-ellenőrzés: a háttérkulcsot a Workeren át ellenőrzi',v82:'Gemini-hiba beszélgetés közben: pásztázó sáv, háttér-újrapróbálás, a tanár elnézést kér',v83:'Minden Gemini-hibánál egységes kezelés: sáv, újrapróbálás, gombok',v84:'Piper hang: a darabok egy hangfájllá fűzve, dadogás nélkül',v85:'Felolvasás rövid egységekben, hogy a Spotify csak halkuljon',v86:'Piper és Gemini hang Web Audióval, a háttérzene nem áll le; állítható hangerő',v87:'Új témakör: Sport (49 kártya); három kártya átnevezve',v88:'A magyar hang a rövidítéseket teljes alakban mondja; az angol a sy-t is feloldja',v89:'Hangok készítése: automata plafon a telefon adataiból, lefagyás előtti visszaváltás',
     v93:'Példamondat-fordítások: készítés, csomag fel- és letöltése, Excel be/ki; szavak koppintása a mondatban',v94:'Fordítás automatikus indítása és ütemezése',v95:'Profil-szerver alapcím beállítása',v96:'Kikerült kártyák maradék adatainak takarítása',v97:'Sport témakör: memóriatrükkök és ábrák mind a 49 kártyához',
     v105:'Gyakorlás: hibás szavak újragyakorlása, játékonkénti rekordok, „Új rekord!" jutalom csak rekordnál',v108:'Képek: próbakép-rács és jóváhagyás (3 kép), stílus-megjegyzés',v109:'Képek: a keretre vonatkozó hibaüzenet magyarázata',v110:'Képek: kézi import a Gemini-alkalmazásból (promptok letöltése, fájlok párosítása)',v111:'Képek: kisebb javítás',v112:'Képek: Cloudflare Worker alapú generálás (Worker cím és kulcs)',
-    v113:'Jobbra húzás a kártya elején „Jó" értékelés; Gemini képgenerálás törölve',v114:'Képek: Worker cím és kulcs Mentés/Törlés, Kapcsolat próbája',v115:'Képgenerálás jog adminoknak (admin oldali kapcsoló)',v116:'Előző kép visszaállítása (30 nap)',v117:'Új ötlet gomb: új memóriatrükk, leírás és kép; admin kapcsoló',v118:'Régi kép és szöveg 100 napig megmarad; „Frissült" felirat a felhasználóknál',v119:'Képek megjelenítése galéria: 25/50/100/összes, szűrés, keresés',v120:'Változattörténet kártyánként: Vissza és Következő gomb (legfeljebb 10 változat)',v121:'Keret-jelző UTC éjfélhez igazítva, magyar idejű kiírás',v122:'Késő Cloudflare-nullázás magyarázata a hibaüzenetben',v123:'Eredeti Cloudflare-üzenet elöl, Képgenerálás próbája gomb, pontosabb kvótafelismerés',v124:'Verzió-követő: a Claude változási pontjai tömören, törölhetetlenül a táblában',v126:'Képprompt: a szereplők európaiak és jobbkezesek',v125:'Jobb képprompt: a szereplő fizikai cselekvése, a hangutánzó tárgy kölcsönhatása; szigorúbb memóriatrükk-szabályok, önellenőrzés és újrapróbálás'},
+    v113:'Jobbra húzás a kártya elején „Jó" értékelés; Gemini képgenerálás törölve',v114:'Képek: Worker cím és kulcs Mentés/Törlés, Kapcsolat próbája',v115:'Képgenerálás jog adminoknak (admin oldali kapcsoló)',v116:'Előző kép visszaállítása (30 nap)',v117:'Új ötlet gomb: új memóriatrükk, leírás és kép; admin kapcsoló',v118:'Régi kép és szöveg 100 napig megmarad; „Frissült" felirat a felhasználóknál',v119:'Képek megjelenítése galéria: 25/50/100/összes, szűrés, keresés',v120:'Változattörténet kártyánként: Vissza és Következő gomb (legfeljebb 10 változat)',v121:'Keret-jelző UTC éjfélhez igazítva, magyar idejű kiírás',v122:'Késő Cloudflare-nullázás magyarázata a hibaüzenetben',v123:'Eredeti Cloudflare-üzenet elöl, Képgenerálás próbája gomb, pontosabb kvótafelismerés',v124:'Verzió-követő: a Claude változási pontjai tömören, törölhetetlenül a táblában',v130:'Új kép és Új ötlet a háttérben fut (kártyánként, a tanulás közben), mindig jelez; a felhős mentés emlékeztető csak 3 nap után és csak tényleges változásnál',v129:'Karmester mindig pótolja a szófordítás-hiányt (20 percenként, kikapcsolás nélkül); felhasználónál hiányzó kártyánál újra letölti a táblázatot',v128:'Szófordítás automatikusan: minden hiányzó vagy hibás kártya, folyamatosan, ellenőrzés-jelzéssel',v127:'Admin: hiányzó szófordításnál gomb a kártyán, ami elkészíti és feltölti',v126:'Képprompt: a szereplők európaiak és jobbkezesek',v125:'Jobb képprompt: a szereplő fizikai cselekvése, a hangutánzó tárgy kölcsönhatása; szigorúbb memóriatrükk-szabályok, önellenőrzés és újrapróbálás'},
   CHR=[{a:98,b:104,t:'Hangerő 100–200% + Próba gomb; szavak koppintása kikapcsolható; változó magasságú fordítássáv; „ok/okay" küldés; Gyakorlás: 6 játék'},{a:106,b:107,t:'Statisztika hétfőtől vasárnapig, régebbi hetek, rekordlista; Képek (admin): képgenerálás alapjai (Karmester, napi keret, Hangtár)'}],
   WCH={16:'Képgenerálás: /img útvonal és jog az admin oldalról',17:'Új ötlet gomb kapcsolója az admin oldalon',18:'Pontosabb kvótahiba-felismerés',19:'Második Cloudflare-fiók tartalékként'};
   function chNote(n){var t=CH['v'+n];if(t)return t;for(var i=0;i<CHR.length;i++){if(n>=CHR[i].a&&n<=CHR[i].b)return CHR[i].t;}return '';}
@@ -6048,19 +6054,19 @@ async function hLoad(fl,over,prog){var dec=new TextDecoder(),have=over?null:new 
   var tau=document.getElementById('trAuto');if(tau){tau.value=lsGet('szokartya-trauto')==='0'?'0':'1';tau.addEventListener('change',function(){lsSet('szokartya-trauto',tau.value);});}
   /* A Karmester sorrendje: előbb a Piper hangok, utána a szófordítás; sosem egyszerre. */
   window.trChain=function(why,tries){
-    if(lsGet('szokartya-trauto')==='0'&&isAdm()&&!G.run&&!KRUN){try{if(window.imChain)window.imChain(why,0);}catch(e){}return;}
     if(!isAdm()||G.run||KRUN)return;
     if(PG.run||PPBUSY){if(tries<40)setTimeout(function(){window.trChain(why,tries+1);},45000);return;}
     if(navigator.onLine===false||!gGet().key)return;
-    if(Date.now()-(window.__trLast||0)<1800000||!cands().list.length){try{if(window.imChain)window.imChain(why,0);}catch(e){}return;}
+    if(Date.now()-(window.__trLast||0)<600000||!cands().list.length){try{if(window.imChain)window.imChain(why,0);}catch(e){}return;}
     window.__trLast=Date.now();try{klog('karmester','szófordítás indul (a hangok után)');}catch(e){}run(true);};
+  setInterval(function(){try{if(!document.hidden&&isAdm()&&window.trChain)window.trChain('időzítő',0);}catch(e){}},1200000);
   function trUi(){box.hidden=!isAdm();}window.trUi=trUi;trUi();
   var _ar=applyRole;applyRole=function(){var r=_ar.apply(this,arguments);try{trUi();}catch(e){}return r;};
   lim.value=lsGet('szokartya-trlim')||'50';if(!lim.value)lim.value='50';
   lim.addEventListener('change',function(){lsSet('szokartya-trlim',lim.value);});
-  function cands(){var out=[],tot=0,ok=0,old=0;DATA.forEach(function(d){if(!wtToks(plain(d.back||'')).length)return;tot++;var e=TR&&TR.c&&TR.c[d.id];if(e&&e.h===wtHash(d)){ok++;return;}if(e)old++;out.push(d);});return {list:out,tot:tot,ok:ok,old:old};}
+  function cands(){var out=[],tot=0,ok=0,old=0;DATA.forEach(function(d){if(!wtToks(plain(d.back||'')).length)return;tot++;var e=TR&&TR.c&&TR.c[d.id];if(e&&e.h===wtHash(d)&&trCovers(e,wtToks(plain(d.back||'')).length)){ok++;return;}if(e)old++;out.push(d);});return {list:out,tot:tot,ok:ok,old:old};}
   function stat(){var c=cands();st.textContent='Kész: '+c.ok+' / '+c.tot+' kártya'+(c.old?' ('+c.old+' elavult, újragenerálható)':'')+'. Hátra: '+c.list.length+'.';}
-  window.trStat=stat;stat();
+  window.trStat=stat;window.trCands=cands;window.trRunNow=function(){return run(false);};stat();
   function mkPrompt(d,toks){return {sys:'You help Hungarian learners of English. You get an English sentence split into numbered words. Group the words into meaningful units: single words or multi-word expressions (phrasal verbs, idioms, fixed phrases, collocations such as "deal with", "as a rule", "turn off", "look forward to"). The parts of one unit may be non-adjacent (e.g. "turn the light off" -> turn + off). EVERY word index must appear in exactly one unit. For each unit return: i = array of word indexes in ascending order; l = dictionary form in English (e.g. "deal with"); h = the meaning of the unit IN THIS SENTENCE in Hungarian, short and natural (1-6 words, with the suffix or object marker a learner needs, e.g. "megbirkózik valamivel"); w = the literal word-for-word Hungarian translation (short); t = one of "word","phrase","idiom","phrasal","function" (function = article, preposition, auxiliary or pronoun standing alone). Use the card expression and its Hungarian meaning as context: the unit that contains the card expression must be translated consistently with that meaning. Return ONLY JSON: {"u":[{"i":[0],"l":"...","h":"...","w":"...","t":"word"}]}',
     user:JSON.stringify({sentence:plain(d.back),words:toks.map(function(w,i){return i+':'+w;}),card_expression:plain(d.en||''),card_meaning_hu:plain(d.hu||'')})};}
   function valid(o,N){if(!o||!Array.isArray(o.u))return null;var seen=[],out=[];
@@ -6073,7 +6079,7 @@ async function hLoad(fl,over,prog){var dec=new TextDecoder(),have=over?null:new 
   async function run(auto){
     if(G.run||!isAdm())return;auto=auto===true;
     if(!auto&&(KRUN||PG.run||PPBUSY)){msg.textContent='Most hangok készülnek, a fordítás utánuk indul. Próbáld újra később, vagy hagyd, hogy a Karmester elindítsa.';return;}
-    var c=cands(),n=+lim.value,list=n>0?c.list.slice(0,n):c.list;
+    var c=cands(),n=auto?0:+lim.value,list=n>0?c.list.slice(0,n):c.list;
     if(!list.length){msg.textContent='Minden kártya kész, nincs mit generálni.';return;}
     if(!gGet().key){msg.textContent='A generáláshoz Gemini kulcs kell (Beállítások, Gemini).';return;}
     if(auto){try{toast5('Szófordítás indul a háttérben: '+list.length+' kártya');}catch(e){}}
@@ -6095,8 +6101,17 @@ async function hLoad(fl,over,prog){var dec=new TextDecoder(),have=over?null:new 
     msg.textContent=(stopped&&err?'Megállt: '+err+' ':G.ctl.cancel?'Leállítva. ':'Kész. ')+done+' kártya elkészült'+(fail?', '+fail+' kihagyva (érvénytelen válasz)':'')+'.'+tx;
     try{klog('fordítás','vége: '+done+' kész, '+fail+' kihagyva'+(err?'; '+err:''));}catch(e){}
     if(auto&&(done||fail)){try{var rest=cands().list.length,txt='Szófordítás kész: '+done+' kártya'+(u8&&!/hiba/.test(tx)?', feltöltve a Hangtárba':'')+(fail?'. Kihagyva: '+fail+' (érvénytelen válasz)':'')+'. '+(rest?'Még '+rest+' kártya vár a következő futásra.':'Minden kártya fordítása kész.');if(!kModal('trdone','Kész',txt,[{t:'Rendben',fn:function(){}}]))toast5(txt);}catch(e){}}
+    if(auto&&done&&cands().list.length)window.__trLast=0;
     try{setTimeout(function(){kRun('a szófordítás után');},4000);}catch(e){}
     try{wtLate();}catch(e){}}
+  window.trOne=async function(d){
+    if(!isAdm())throw new Error('Csak admin generálhat.');if(G.run)throw new Error('A szófordítás generálása éppen fut, próbáld később.');if(!gGet().key)throw new Error('A generáláshoz Gemini kulcs kell (Beállítások, Gemini).');
+    var toks=wtToks(plain(d.back)),res=null,ctl={cancel:0};
+    for(var at=0;at<2&&!res;at++){var j=await gPatient(function(){return gCall(gGet(),mkPrompt(d,toks));},{ctl:ctl,alive:function(){return true;},onWait:function(){}});res=valid(j,toks.length);}
+    if(!res)throw new Error('A Gemini válasza nem volt használható, próbáld újra.');
+    TR=TR||{v:1,t:0,c:{}};TR.c[d.id]={h:wtHash(d),u:res};var u8=await trSaveLocal(),tx='';
+    try{var ue=await trUpload(u8);tx=ue||'';}catch(e){tx='Feltöltési hiba: '+String(e&&e.message||e).slice(0,100)+' (a helyi fordítás megvan, a Feltöltés gombbal újra próbálhatod).';}
+    try{stat();}catch(e){}return tx;};
   go.addEventListener('click',function(){run(false);});
   sp.addEventListener('click',function(){if(G.ctl)G.ctl.cancel=1;});
   function csvEsc(v){v=String(v==null?'':v);return /[;"\n\r]/.test(v)?'"'+v.replace(/"/g,'""')+'"':v;}
@@ -6381,7 +6396,7 @@ function renderP(){var v=document.getElementById('pview');if(!v)return;var cfg=p
   document.getElementById('pmGo').addEventListener('click',function(){if(g==='pair'){var o=pmCfg();o.n=o['n_pair']||'8';pmSave(o);pmStart();}else gStart();});document.getElementById('pmHome').addEventListener('click',function(){showView('home');});}
 
 /* ===== v107: Gemini képek (admin, háttérben, Karmester) ===== */
-var IM={},IMO={},IMU={},IMX={t:0,h:{}},IMK='szokartya-im',IMBUSY={},IMFAIL={},IMR={run:false,ctl:null};
+var IM={},IMO={},IMU={},IMX={t:0,h:{}},IMK='szokartya-im',IMBUSY={},IMFAIL={},IMMAN={},IMR={run:false,ctl:null};
 function imCfg(){var o={lim:'200',auto:'1',style:'',ok:'0',cfurl:'',cfkey:'',cfm:'flux-2-klein-4b'};try{var x=JSON.parse(lsGet(IMK)||'{}')||{};Object.keys(o).forEach(function(k){if(x[k]!=null&&x[k]!=='')o[k]=String(x[k]);});}catch(e){}return o;}
 function imCfgSet(k,v){var o=imCfg();o[k]=v;lsSet(IMK,JSON.stringify(o));}
 function imUtc0(ms){var d=new Date(ms);return Date.UTC(d.getUTCFullYear(),d.getUTCMonth(),d.getUTCDate()+1);}
@@ -6536,20 +6551,22 @@ window.imChain=function(why,tries){var cfg=imCfg();if(cfg.auto==='0'||!isAdm()||
   if(navigator.onLine===false||!imHasKey()||imRoom()<=0||!imCands().length)return;if(Date.now()-(window.__imLast||0)<1800000)return;
   window.__imLast=Date.now();try{klog('karmester','képek készítése indul (a fordítás után)');}catch(e){}var u=window.imUi;imRun(true,u);};
 document.addEventListener('click',function(e){var b=e.target.closest&&e.target.closest('.imid');if(!b||!isAdm())return;e.stopPropagation();e.preventDefault();
-  var id=b.dataset.id,d=null;DATA.forEach(function(x){if(x.id===id)d=x;});if(!d||IMR.run)return;if(!mtkOn()){toast5('Az új ötlet funkció ki van kapcsolva az admin oldalon.');return;}
+  var id=b.dataset.id,d=null;DATA.forEach(function(x){if(x.id===id)d=x;});if(!d)return;if(IMMAN[id]){toast5('Ennél a kártyánál már készül az ötlet és a kép, a háttérben fut.');return;}if(!mtkOn()){toast5('Az új ötlet funkció ki van kapcsolva az admin oldalon.');return;}
   if(!imHasKey()){toast5('A képhez kulcs vagy Képgenerálás jog kell (Képek, admin).');return;}
   if(imDay().q){toast5('A Cloudflare keret elfogyott, '+imResetTxt()+'-kor frissül.');return;}
-  if(!confirm('Új memóriatrükköt és új képet készít a Gemini ehhez a kártyához. A régi kép és szöveg 100 napig visszaállítható. Folytatod?'))return;
-  b.disabled=true;b.textContent='Új ötlet készül...';IMR.run=true;
-  imIdea(d).then(function(ov){b.textContent='Kép készül...';return imMake(d,'x',null,ov);}).then(function(){imDone(1);return imUpload();}).then(function(m){toast5('Új ötlet és új kép kész.'+(m?' '+m:''));}).catch(function(er){if(imErrKind(er)==='quota')imDone(0,'quota',String(er&&er.message||er));toast5('Nem sikerült: '+String(er&&er.message||er).slice(0,110)+(er&&er.status===undefined&&!er.bad?' (az ötlethez a Gemini hozzáférés is kell)':''));try{imRefresh(id);}catch(x){}}).then(function(){IMR.run=false;});},true);
+  var go=function(){b.disabled=true;b.textContent='Új ötlet készül...';IMMAN[id]=1;toast5('Az új ötlet és kép a háttérben készül, közben tanulhatsz.');
+    imIdea(d).then(function(ov){try{b.textContent='Kép készül...';}catch(x){}return imMake(d,'x',null,ov);}).then(function(){imDone(1);return imUpload();}).then(function(m){toast5('Új ötlet és új kép kész: '+plain(d.en||'')+'.'+(m?' '+m:''));}).catch(function(er){if(imErrKind(er)==='quota')imDone(0,'quota',String(er&&er.message||er));toast5('Nem sikerült: '+String(er&&er.message||er).slice(0,110)+(er&&er.status===undefined&&!er.bad?' (az ötlethez a Gemini hozzáférés is kell)':''));}).then(function(){delete IMMAN[id];try{imRefresh(id);}catch(x){}});};
+  var qt='Új memóriatrükköt és új képet készít a Gemini ehhez a kártyához. A régi kép és szöveg 100 napig visszaállítható. Folytatod?';
+  if(!kModal('imidq','Új ötlet',qt,[{t:'Folytatom',fn:go},{t:'Mégse',fn:function(){}}])){toast5('Előbb zárd be a nyitott üzenetet, utána nyomd meg újra.');}
+  },true);
 document.addEventListener('click',function(e){var b=e.target.closest&&e.target.closest('.imbk');if(!b||!isAdm())return;e.stopPropagation();e.preventDefault();if(b.disabled)return;
-  var id=b.dataset.id,dir=parseInt(b.dataset.dir,10)<0?-1:1,d=null;DATA.forEach(function(x){if(x.id===id)d=x;});if(!d||IMR.run)return;
-  IMR.run=true;b.disabled=true;
-  imNav(d,dir).then(function(ni){return imUpload().then(function(m){var q=IMO[id];toast5((dir<0?'Vissza lépve: ':'Következő: ')+(ni+1)+'. változat'+(q?' / '+q.n:'')+'.'+(m?' '+m:''));});}).catch(function(er){toast5('Nem sikerült: '+String(er&&er.message||er).slice(0,90));}).then(function(){IMR.run=false;try{imRefresh(id);if(window.imGridR)window.imGridR();}catch(x){}});},true);
+  var id=b.dataset.id,dir=parseInt(b.dataset.dir,10)<0?-1:1,d=null;DATA.forEach(function(x){if(x.id===id)d=x;});if(!d)return;if(IMMAN[id]){toast5('Ennél a kártyánál éppen készül valami, várj egy kicsit.');return;}
+  IMMAN[id]=1;b.disabled=true;
+  imNav(d,dir).then(function(ni){return imUpload().then(function(m){var q=IMO[id];toast5((dir<0?'Vissza lépve: ':'Következő: ')+(ni+1)+'. változat'+(q?' / '+q.n:'')+'.'+(m?' '+m:''));});}).catch(function(er){toast5('Nem sikerült: '+String(er&&er.message||er).slice(0,90));}).then(function(){delete IMMAN[id];try{imRefresh(id);if(window.imGridR)window.imGridR();}catch(x){}});},true);
 document.addEventListener('click',function(e){var b=e.target.closest&&e.target.closest('.imre');if(!b||!isAdm())return;e.stopPropagation();e.preventDefault();
-  var id=b.dataset.id,d=null;DATA.forEach(function(x){if(x.id===id)d=x;});if(!d||IMR.run)return;var key=imHasKey()?'x':'';if(!key){toast5('A kép újragenerálásához kulcs kell (Képek, admin).');return;}
+  var id=b.dataset.id,d=null;DATA.forEach(function(x){if(x.id===id)d=x;});if(!d)return;if(IMMAN[id]){toast5('Ennél a kártyánál már készül a kép, a háttérben fut.');return;}var key=imHasKey()?'x':'';if(!key){toast5('A kép újragenerálásához kulcs kell (Képek, admin).');return;}
   if(imDay().q){toast5('A Cloudflare keret elfogyott, '+imResetTxt()+'-kor frissül.');return;}
-  b.disabled=true;b.textContent='Készül...';IMR.run=true;imMake(d,key).then(function(){imDone(1);return imUpload();}).then(function(m){toast5('Új kép kész.'+(m?' '+m:''));}).catch(function(er){if(imErrKind(er)==='quota')imDone(0,'quota',String(er&&er.message||er));toast5('Nem sikerült: '+String(er&&er.message||er).slice(0,90));try{imRefresh(id);}catch(x){}}).then(function(){IMR.run=false;});},true);
+  b.disabled=true;b.textContent='Készül...';IMMAN[id]=1;toast5('Az új kép a háttérben készül, közben tanulhatsz.');imMake(d,key).then(function(){imDone(1);return imUpload();}).then(function(m){toast5('Új kép kész: '+plain(d.en||'')+'.'+(m?' '+m:''));}).catch(function(er){if(imErrKind(er)==='quota')imDone(0,'quota',String(er&&er.message||er));toast5('Nem sikerült: '+String(er&&er.message||er).slice(0,90));}).then(function(){delete IMMAN[id];try{imRefresh(id);}catch(x){}});},true);
 (function(){var box=document.getElementById('imBox');if(!box)return;
   var li=document.getElementById('imLim'),au=document.getElementById('imAuto'),st=document.getElementById('imStat'),go=document.getElementById('imGo'),sp=document.getElementById('imStop'),bar=document.getElementById('imBar'),ms=document.getElementById('imMsg');
   var cfg=imCfg();li.value=cfg.lim;au.value=cfg.auto;var cu=document.getElementById('imCfUrl'),ck=document.getElementById('imCfKey'),cm=document.getElementById('imCfm');cu.value=cfg.cfurl;ck.value=cfg.cfkey;cm.value=cfg.cfm;
@@ -6633,7 +6650,7 @@ document.addEventListener('click',function(e){var b=e.target.closest&&e.target.c
   imxLoad().then(function(){stat();setTimeout(function(){imxFetch(false).then(function(){stat();}).catch(function(){});mtFetch(false).catch(function(){});},6000);});
 })();
 
-var APPV='v126';
+var APPV='v130';
 var PFRA='ABCDEFGHJKLMNPQRSTUVWXYZ23456789';
 function pfRecGen(){var u=crypto.getRandomValues(new Uint8Array(16)),k='';for(var i=0;i<16;i++)k+=PFRA[u[i]&31];return k;}
 function pfRecFmt(k){return String(k).replace(/(.{4})(?=.)/g,'$1-');}
