@@ -109,6 +109,8 @@ h1{font-size:1.2rem;margin:0}
 .modebar{display:flex;align-items:center;gap:10px}
 .modebar b{font-size:.95rem}
 .modebar #homeBtn{background:var(--red);color:#fff;border:0;font-weight:700;font-size:.95rem;padding:10px 16px;border-radius:9px;box-shadow:0 2px 6px rgba(0,0,0,.25);flex:none}.modebar #homeBtn:active{transform:scale(.97)}
+#qHome,#lHome,#pmHome,#fBack,#backBtn,#homeBtn{background:var(--red);color:#fff;border:0;font-weight:700;font-size:.95rem;padding:10px 16px;border-radius:9px;box-shadow:0 2px 6px rgba(0,0,0,.25);flex:none;cursor:pointer}#qHome:active,#lHome:active,#pmHome:active,#fBack:active,#backBtn:active{transform:scale(.97)}
+.picnone{padding:26px 12px;text-align:center;color:var(--muted);border:1px dashed var(--line);border-radius:10px;font-size:.85rem}.ppimg{max-width:100%;border-radius:10px;margin:8px 0;display:block}
 #home[hidden],#qview[hidden],#study[hidden]{display:none!important}
 #home{display:flex;flex-direction:column;gap:10px}
 .qc{background:var(--card);border-radius:10px;overflow:hidden}
@@ -1214,7 +1216,7 @@ C('env','<b>megelőző intézkedéseket/lépéseket tesz</b>','It is important t
  G+'<circle class="sk" cx="70" cy="44" r="9"/><path class="l" d="M70 53V84M70 84L60 108M70 84L80 108M70 64L92 68"/><path class="y" d="M60 42Q70 28 80 42Z"/><path class="d" d="M92 54H132V84Q112 102 92 84Z"/><rect class="o" x="16" y="98" width="24" height="24" rx="12"/><path class="l" d="M40 110H58"/><path class="brs" d="M176 128V98"/><circle class="gf" cx="176" cy="88" r="14"/>'),
 C('env','<b>árapály-energia</b>','I think '+B+' is a really clean way to produce energy for those lucky countries that have a seashore.','tidal power','I think '+A('tidal power')+' is a really clean way to produce energy for those lucky countries that have a seashore.','',
  '<b>tidal</b> ≈ <b>TÁJDAL</b>: a tenger dala, a hullám ritmusa hajtja a turbinát.',
- 'A <b>tide</b> = dagály/apály: a Hold vonzása okozza. A <b>power</b> = erő, energia (mint a magyar „pauer").',
+ 'A <b>Tidal</b> egy zenelejátszó alkalmazás (zenei streaming): a hullámok ritmusára szól a zene, innen a <b>tidal</b> = hullámzó, árapály-. A <b>tide</b> = dagály/apály: a Hold vonzása okozza. A <b>power</b> = erő, energia.',
  'tidal power','tidal = dagály-apály|tide = ár-apály|moon = Hold|power = energia|seashore = tengerpart',
  '<b>tidal ≈ TÁJ-DAL.</b> A Hold húzza a vizet, a hullám forgatja a turbinát, és kigyullad az izzó: árapály-energia.',
  G+'<circle class="y" cx="40" cy="30" r="14"/><path class="l dash" d="M32 48V80M40 48V80M48 48V80"/><path class="d" d="M0 92Q27 82 55 92T110 92T165 92T220 92V128H0Z"/><path class="tool" d="M130 128V52"/><path class="l" d="M130 52V30M130 52L112 62M130 52L148 62"/><circle class="k" cx="130" cy="52" r="4"/><circle class="y" cx="190" cy="50" r="12"/><rect class="k" x="185" y="62" width="10" height="8"/><path class="l" d="M134 52L178 50"/>'),
@@ -2533,7 +2535,7 @@ C('hou','<b>szárítógép</b>','Most modern buildings are so well insulated tha
  '<b>dryer ≈ DRIVER.</b> A szárítógép dobjában egy zokni vezet: kormányt tart. Száraz lesz a ruha, a sofőr hajtja. A driver és a dryer szinte egy hang.',
  G+'<rect class="w" x="38" y="12" width="144" height="114"/><path class="l" d="M38 40H182"/><circle class="e" cx="58" cy="26" r="6"/><circle class="e" cx="78" cy="26" r="6"/><rect class="e" x="118" y="19" width="52" height="14"/><text x="144" y="30" text-anchor="middle" class="t2" style="font-size:12px">DRYER</text><circle class="e" cx="110" cy="84" r="38"/><circle class="k" cx="110" cy="84" r="30"/><polygon class="a" points="100,108 100,80 116,80 116,96 128,96 128,108"/><rect class="w" x="98" y="74" width="20" height="8"/><circle class="e" cx="110" cy="72" r="14"/><path class="tool" d="M110 58V86M96 72H124"/>'),
 C('hou','<b>palatető</b>','I live in a beautiful village where all the houses have '+BL+', white plastered walls, and colourful flowers in the front gardens.','slate roof','I live in a beautiful village where all the houses have '+A('slate roofs')+', white plastered walls, and colourful flowers in the front gardens.','',
- '<b>slate</b> ≈ <b>SZLÉT</b>: a palatábla anyaga, ugyanaz a szürke kő fedi a tetőt. Iskolai tábla a háztetőn.',
+ '<b>slate</b> = <b>pala</b>, a szürke palakő. Hangzása ≈ <b>SZLÉJT</b> ≈ <b>SZLÁJD</b>: a sima palakő lapjairól lecsúszik (<b>slide</b>) az eső. Ugyanez a kő a palatábla anyaga.',
  'A <b>slate</b> = pala, palatábla. A palatető <b>slate roof</b>: kemény, szürke, vékony kőlapokból.',
  'slate roof','slate = pala|SZLÉT|palatábla|roof = tető|grey = szürke',
  '<b>slate ≈ SZLÉT.</b> A háztető palalapokból van, mint egy iskolai palatábla: a tetőn krétával írva ott áll az abc. A tábla és a tető egy kő.',
@@ -2912,7 +2914,7 @@ C('hea','<b>megfázik</b>','Students often '+BL+' from each other, so half a cla
  G+'<path class="l" d="M10 128H210"/><circle class="sk" cx="40" cy="46" r="9"/><path class="l" d="M40 55V90M40 90L31 124M40 90L49 124M40 70L28 82M40 70L56 64"/><ellipse class="k" cx="48" cy="48" rx="3" ry="4"/><circle class="d" cx="68" cy="54" r="4"/><circle class="d" cx="82" cy="50" r="4"/><circle class="d" cx="96" cy="58" r="5"/><circle class="sk" cx="172" cy="62" r="9"/><path class="l" d="M172 71V106M172 106L163 124M172 106L181 124M172 86L152 90M172 86L188 96"/><path class="tool" d="M152 90L130 62"/><circle class="e" cx="124" cy="52" r="14"/><path class="l dash" d="M110 52H138M124 38V66"/><text x="88" y="28" text-anchor="middle" class="t2" style="font-size:12px">HIDEG</text>'),
 C('hea','<b>járvány</b>','The elderly and people with health problems should be vaccinated before flu '+BL+' .','epidemic','The elderly and people with health problems should be vaccinated before flu '+A('epidemic')+'s.','',
  '<b>epidemic</b> ≈ <b>EPIDÉMIA</b>: a magyar szó is ez. Az <b>epi</b> = rá, a <b>demos</b> = nép: ami ráterjed a népre.',
- 'A görög <i>epi</i> = rá, <i>demos</i> = nép, innen a demokrácia is. Egy beteg embertől az egész sor megfertőződik.',
+ 'Az <b>epicenter</b> (epicentrum) ugyanazzal az <i>epi-</i> előtaggal kezdődik: onnan indul ki a vírus, és innen terjed rá a népre (<i>demos</i>) a járvány. Az <i>epi</i> = rá, a <i>demos</i> = nép, innen a demokrácia is.',
  'epidemic','epidémia = járvány|epi = rá|demos = nép|flu = influenza|vaccine = oltás',
  '<b>epidemic ≈ EPIDÉMIA.</b> A sor első embere piros, tőle szaporodik tovább a piros szín jobbra, az utolsó még épp egészséges. Terjed a járvány.',
  G+'<path class="l" d="M10 128H210"/><circle class="a" cx="26" cy="76" r="9"/><circle class="a" cx="64" cy="76" r="9"/><circle class="a" cx="102" cy="76" r="9"/><circle class="a" cx="140" cy="76" r="9"/><circle class="sk" cx="178" cy="76" r="9"/><path class="l" d="M26 85V112M26 112L18 124M26 112L34 124M64 85V112M64 112L56 124M64 112L72 124M102 85V112M102 112L94 124M102 112L110 124M140 85V112M140 112L132 124M140 112L148 124M178 85V112M178 112L170 124M178 112L186 124"/><path class="l dash" d="M34 52H160"/><path class="a" d="M160 46L172 52L160 58Z"/><text x="110" y="28" text-anchor="middle" class="t2" style="font-size:12px">EPIDÉMIA</text>'),
@@ -3929,10 +3931,10 @@ function rnd(a){return a[Math.floor(Math.random()*a.length)];}
 function pick(){
   if(!isLearn()){if(QUEUE===null)QUEUE=shuffle(modeList());return QUEUE.length?QUEUE[0]:-1;}
   var cs=topicSet(),I=dueInfo(cs),na=newAllow(),nCount=Math.min(na,I.nw.length),hasNew=nCount>0,ord=SET.ord||'rev';
-  function rev(){return cs||ord==='mix'?rnd(I.el):I.el[0];}
+  function rev(){return I.el[0];}
   if(I.el.length&&hasNew){
     if(ord==='new')return rnd(I.nw);
-    if(ord==='mix'){return Math.random()<nCount/(nCount+I.el.length)?rnd(I.nw):rnd(I.el);}
+    if(ord==='mix'){return Math.random()<nCount/(nCount+I.el.length)?rnd(I.nw):I.el[0];}
     return rev();}
   if(I.el.length)return rev();
   if(hasNew)return rnd(I.nw);
@@ -4012,7 +4014,7 @@ var UIK='szokartya-ui';
 function uiGet(){try{return JSON.parse(localStorage.getItem(UIK)||'{}')||{};}catch(e){return {};}}
 function qWords(k){var c=QT[k].cat,r=[];if(!c)return r;DATA.forEach(function(d){if(d.cat===c)r.push(d);});return r;}
 function qIt(T,m){return m==='m'?[T.mono]:T.items;}
-function openQ(k,m){m=m==='m'?'m':'q';QS={k:k,m:m,list:shuffle(qIt(QT[k],m).map(function(x,i){return i;})),i:0,used:{}};showView('q');}
+function openQ(k,m,p){m=m==='m'?'m':'q';QS={k:k,m:m,paper:!!p,list:shuffle(qIt(QT[k],m).map(function(x,i){return i;})),i:0,used:{}};showView('q');}
 var GDEF='gemini-flash-lite-latest',GK='szokartya-gk',GM='szokartya-gm',GO='szokartya-go';
 function gGet(){var o={exp:'hu',lvl:'B2',str:'normal',cor:'1',rel:'0',flu:'0'};try{var x=JSON.parse(lsGet(GO)||'{}');for(var k in o)if(x&&x[k]!=null)o[k]=String(x[k]);}catch(e){}
   var emb=gClean(window.SZK_GKEY||''),fil=gClean(window.SZK_GFILE||''),stv=gClean(lsGet(GK));if(/IDE_ILLESZD|ILLESZD/i.test(fil))fil='';
@@ -4849,7 +4851,7 @@ function renderQ(){
   var pts=it.pts?'<ul class="qpts">'+it.pts.map(function(x){return '<li>'+esc(x)+'</li>';}).join('')+'</ul>':'';
   var OWN=QT[QS.k].cat,TK=Object.keys(CATS).filter(function(k){return DATA.some(function(d){return d.cat===k;});}),oi=TK.indexOf(OWN);if(oi>0)TK=TK.slice(oi).concat(TK.slice(0,oi));var wi=0;
   var UIO=uiGet(),words=UIO.words==='0'?'':'<div class="qw"><span class="wt"><button type="button" class="wb" id="wPrev" aria-label="Előző témakör szavai">‹</button><span id="wTitle">Szósegítő</span><button type="button" class="wb" id="wNext" aria-label="Következő témakör szavai">›</button></span><span id="qCnt"></span></div><div class="chips" id="wChips"></div><div id="chipHu" role="status"></div>';
-  q.innerHTML='<div class="qc"><div class="qh" style="background:'+T.c+'"><span>'+esc(T.n)+'</span><span>'+(QS.i+1)+' / '+QS.list.length+'</span></div><div class="qb">'+
+  q.innerHTML='<div class="qc"><div class="qh" style="background:'+T.c+'"><span>'+(QS.paper?'✍ ':'')+esc(T.n)+'</span><span>'+(QS.i+1)+' / '+QS.list.length+'</span></div><div class="qb">'+
    '<p class="qen">'+esc(it.en)+'<button type="button" class="say" id="qSay" aria-label="Felolvasás">'+SAYSVG+'</button></p>'+pts+
    '<div class="qhu"><button type="button" class="say qsay" id="qSayHu" aria-label="Magyarázat felolvasása">'+SAYSVG+'</button><small>Mit jelent és mit kérdez?</small>'+esc(it.hu)+'</div>'+words+
    '<div class="myans"><div class="chat" id="qChat" hidden></div><div class="arow"><textarea id="qAns" rows="2" spellcheck="true" lang="en-GB" autocapitalize="sentences" placeholder="Írd ide, vagy mondd el a mikrofonnal…"></textarea><button type="button" class="mic" id="qMic" aria-label="Diktálás mikrofonnal">'+MICSVG+'</button></div><div class="fbk" id="qFb" hidden></div>'+
@@ -4886,10 +4888,50 @@ function renderQ(){
   var sy=document.getElementById('qSay');if(!('speechSynthesis' in window))sy.remove();else sy.addEventListener('click',function(){speak(it.en+(it.pts?' '+it.pts.join(' '):''));});
   bindAns(QS.k+':'+(mm?'m':QS.list[QS.i]),it.en+(it.pts?' '+it.pts.join(' '):''),w.map(function(d){return d.en;}),it.en);
   cvBind(it);
-  q.querySelectorAll('.qtab').forEach(function(x){x.addEventListener('click',function(){if(x.classList.contains('on'))return;if(window.CONVON)cvStop();openQ(QS.k,x.dataset.t);try{window.scrollTo(0,0);}catch(e){}});});
+  q.querySelectorAll('.qtab').forEach(function(x){x.addEventListener('click',function(){if(x.classList.contains('on'))return;if(window.CONVON)cvStop();openQ(QS.k,x.dataset.t,QS.paper);try{window.scrollTo(0,0);}catch(e){}});});
   if(!mm){document.getElementById('qPrev').addEventListener('click',function(){if(QS.i<=0)return;if(window.CONVON)cvStop();QS.i--;renderQ();try{window.scrollTo(0,0);}catch(e){}});
   document.getElementById('qNext').addEventListener('click',function(){if(window.CONVON)cvStop();QS.i++;renderQ();try{window.scrollTo(0,0);}catch(e){}});}
   document.getElementById('qHome').addEventListener('click',function(){showView('home');});
+  if(QS.paper)paperInit(it);
+}
+
+/* v142: Papírra írás: papírra írt válasz fotója, Gemini kiolvassa és kijavítja */
+function ppResize(file,max){return new Promise(function(ok,no){var u=URL.createObjectURL(file),im=new Image();
+  im.onload=function(){var w=im.naturalWidth,hh=im.naturalHeight,s=Math.min(1,max/Math.max(w,hh)),c=document.createElement('canvas');c.width=Math.max(1,Math.round(w*s));c.height=Math.max(1,Math.round(hh*s));
+    var x=c.getContext('2d');x.fillStyle='#fff';x.fillRect(0,0,c.width,c.height);x.drawImage(im,0,0,c.width,c.height);URL.revokeObjectURL(u);
+    c.toBlob(function(b){if(!b){no(new Error('kép'));return;}var fr=new FileReader();fr.onload=function(){ok({data:String(fr.result).split(',')[1],url:URL.createObjectURL(b)});};fr.onerror=function(){no(new Error('kép'));};fr.readAsDataURL(b);},'image/jpeg',0.85);};
+  im.onerror=function(){try{URL.revokeObjectURL(u);}catch(e){}no(new Error('kép'));};im.src=u;});}
+function gVision1(g,model,tmo,data,q){
+  var url='https://generativelanguage.googleapis.com/v1beta/models/'+encodeURIComponent(model)+':generateContent';
+  var body={contents:[{role:'user',parts:[{text:'This is a photo of a sheet of paper on which a Hungarian learner of English handwrote an answer to this question: "'+String(q||'').replace(/"/g,"'")+'". Transcribe ONLY the handwritten English answer exactly as written. Keep every spelling mistake, grammar mistake and wrong word exactly as the learner wrote them: do not correct, improve or complete anything. Join the lines into normal running text. Ignore ruled lines, printed text and the question itself. Return ONLY the transcript, without quotes or comments. If there is no readable handwriting, return an empty string.'},{inline_data:{mime_type:'image/jpeg',data:data}}]}],generationConfig:{temperature:0}};
+  return gFetch(url,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(body)},g.key,tmo).then(function(j){var t='';try{j.candidates[0].content.parts.forEach(function(p){if(p.text&&!p.thought)t+=p.text;});}catch(x){}return t.replace(/^["“\s]+|["”\s]+$/g,'').replace(/\s*\n+\s*/g,' ').trim();});}
+function gVision(data,q){var g=gGet();if(!g.key)return Promise.reject({code:'nokey'});return gRun(g,function(m,tmo){return gVision1(g,m,tmo,data,q);});}
+function paperInit(it){
+  var ta=document.getElementById('qAns'),msg=document.getElementById('qMsg'),mic=document.getElementById('qMic'),cv=document.getElementById('qConvBtn'),box=ta?ta.closest('.myans'):null;
+  if(!ta||!box)return;if(mic)mic.remove();if(cv)cv.remove();
+  ta.placeholder='Ide kerül a kiolvasott szöveg. Ha rosszul olvasta, itt javíthatod.';
+  var d=document.createElement('div');
+  d.innerHTML='<p class="hint">Írd le tollal papírra a válaszodat angolul, fotózd le, a Gemini kiolvassa, és kijelöli a hibákat.</p><div class="qbtns"><button type="button" class="hb main" id="qPhCam"><span style="text-align:center">📷 Fotó a papírról</span></button><button type="button" class="hb" id="qPhPick"><span style="text-align:center">🖼 Kép választása</span></button></div><input type="file" id="qPhIn1" accept="image/*" capture="environment" hidden><input type="file" id="qPhIn2" accept="image/*" hidden><div id="qPhPrev"></div>';
+  box.insertBefore(d,box.querySelector('.arow')||box.firstChild);
+  var b1=document.getElementById('qPhCam'),b2=document.getElementById('qPhPick'),i1=document.getElementById('qPhIn1'),i2=document.getElementById('qPhIn2'),pv=document.getElementById('qPhPrev'),busy=false;
+  function lock(x){busy=x;b1.disabled=b2.disabled=x;}
+  function go(f){
+    if(!f||busy)return;var g=gGet();
+    if(!g.key){msg.textContent='Nincs Google API-kulcs. Állítsd be: Beállítások, Nyelvi ellenőrzés (Google Gemini).';return;}
+    lock(true);msg.textContent='Kép előkészítése…';
+    ppResize(f,1800).then(function(r){
+      pv.innerHTML='<img class="ppimg" alt="A papírod" src="'+r.url+'">';msg.textContent='Kézírás kiolvasása… (akár fél percig is eltarthat)';
+      var rctl={};
+      return gPatient(function(){return gVision(r.data,it.en);},{ctl:rctl,alive:function(){return !!document.body.contains(msg);},onWait:function(e,c,ctl){gSetWait(msg,e,c,ctl);}}).then(function(t){
+        gWaitDone(msg,null);lock(false);
+        if(!t){msg.textContent='Nem találtam olvasható kézírást a képen. Fotózd újra, jó fényben, egyenesen felülről.';return;}
+        ta.value=t;ta.dispatchEvent(new Event('input'));
+        if(window.CVAPI&&window.CVAPI.showEdit)window.CVAPI.showEdit();
+        msg.textContent='Kiolvasva, ellenőrzöm a hibákat…';
+        if(window.CVAPI&&window.CVAPI.run)return window.CVAPI.run('gr');});
+    }).catch(function(e){lock(false);gWaitDone(msg,(e&&e.message==='kép')?'A képet nem sikerült megnyitni. Próbáld újra másik képpel.':gHuman(e));});}
+  b1.addEventListener('click',function(){i1.click();});b2.addEventListener('click',function(){i2.click();});
+  [i1,i2].forEach(function(i){i.addEventListener('change',function(){var f=i.files&&i.files[0];i.value='';go(f);});});
 }
 function topicDone(cat){var now=Date.now(),n=0,ok=true;DATA.forEach(function(d,i){if(d.cat!==cat)return;n++;var c=SI(i);if(!c.seen||c.due<=now||(c.ivl||0)<3)ok=false;});return n>0&&ok;}
 function maybeAskQ(cat){
@@ -4919,6 +4961,7 @@ function buildHome(){
   Object.keys(CATS).forEach(function(k){if(cnt[k])o+=b('cat:'+k,CATS[k].c,esc(CATS[k].n),'',cnt[k]);});
   o+=ae()+ah('q','Beszélgetés',Object.keys(QT).length+' db');o+='<p class="hint">Szóbeli témakártyák: kérdések magyar magyarázattal és szósegítővel.</p>'+Object.keys(QT).map(function(k){return '<div class="hr"><button type="button" class="hb" data-q="'+k+'"><i style="background:'+QT[k].c+'"></i><span>'+esc(QT[k].n)+'<small>'+esc(QT[k].hu)+'</small></span><em>'+QT[k].items.length+'</em></button></div>';}).join('');
   var lsN=0;try{lsN=lsElig(lsCfg()).length;}catch(e){}
+  o+=ae()+ah('w','Papírra írás',Object.keys(QT).length+' db');o+='<p class="hint">Kapsz egy kérdést, a választ tollal papírra írod, lefotózod, és a Gemini kiolvassa és kijavítja, ugyanúgy, mint a Beszélgetésnél.</p>'+Object.keys(QT).map(function(k){return '<div class="hr"><button type="button" class="hb" data-w="'+k+'"><i style="background:'+QT[k].c+'"></i><span>'+esc(QT[k].n)+'<small>'+esc(QT[k].hu)+'</small></span><em>'+QT[k].items.length+'</em></button></div>';}).join('');
   o+=ae()+ah('f','Szabad beszélgetés','AI');o+='<div class="hr"><button type="button" class="hb" data-f="1"><i style="background:#2a9d8f"></i><span>Szabad beszélgetés<small>Angolul beszélgetsz egy tanárral, bármiről</small></span><em>AI</em></button></div>';
   o+=ae()+ah('l','Hallgatás',lsN+' szó');o+='<div class="hr"><button type="button" class="hb" data-l="1"><i style="background:#7a5cc7"></i><span>Szavak hallgatása<small>Angolul, majd magyarul, ismételve, a megtanult szavakból</small></span><em>'+lsN+'</em></button></div>';
   var pmN=0;try{pmN=pmElig({src:'l'}).length;}catch(e){}
@@ -4931,6 +4974,7 @@ function buildHome(){
   h.querySelectorAll('.hb[data-f]').forEach(function(x){x.addEventListener('click',function(){showView('free');});});
   h.querySelectorAll('.hb[data-p]').forEach(function(x){x.addEventListener('click',function(){PM.g=x.dataset.p;showView('pair');});});
   h.querySelectorAll('.hb[data-l]').forEach(function(x){x.addEventListener('click',function(){showView('listen');});});
+  h.querySelectorAll('.hb[data-w]').forEach(function(x){x.addEventListener('click',function(){openQ(x.dataset.w,'q',true);});});
   h.querySelectorAll('.hb[data-q]').forEach(function(x){x.addEventListener('click',function(){openQ(x.dataset.q);});});
   var gp=document.getElementById('goPick');if(gp)gp.addEventListener('click',function(){if(!PICK.length)return;MODE=PICK.length===1?'cat:'+PICK[0]:'cats:'+PICK.join(',');QUEUE=null;showView('study');});
 }
@@ -4998,7 +5042,7 @@ function render(){
     tapEl.hidden=true;ratesEl.innerHTML='';
     if(!isLearn()){
       var cnt=modeList().length;
-      stage.innerHTML='<div class="done"><h2>'+(cnt?'Végigmentél a listán':'Ez a lista üres')+'</h2><p>'+(cnt?'Remek munka.':(MODE==='hard'?'Nincs nehéz szavad. Ide azok a kártyák kerülnek, amelyeknél legalább kétszer Újra gombot nyomtál.':MODE==='star'?'Csillagozni a kártya tetején lévő csillaggal tudsz.':'Nincs kártya ebben a csoportban.'))+'</p>'+(cnt?'<button class="reset" id="againBtn" type="button">Újra végigmegyek</button>':'')+'<button class="reset" id="backBtn" type="button">Vissza a tanuláshoz</button></div>';
+      stage.innerHTML='<div class="done"><h2>'+(cnt?'Végigmentél a listán':'Ez a lista üres')+'</h2><p>'+(cnt?'Remek munka.':(MODE==='hard'?'Nincs nehéz szavad. Ide azok a kártyák kerülnek, amelyeknél legalább kétszer Újra gombot nyomtál.':MODE==='star'?'Csillagozni a kártya tetején lévő csillaggal tudsz.':'Nincs kártya ebben a csoportban.'))+'</p>'+(cnt?'<button class="reset" id="againBtn" type="button">Újra végigmegyek</button>':'')+'<button class="reset" id="backBtn" type="button">‹ Főoldal</button></div>';
       var ab=document.getElementById('againBtn');if(ab)ab.addEventListener('click',function(){QUEUE=null;render();});
       document.getElementById('backBtn').addEventListener('click',function(){MODE='learn';QUEUE=null;showView('home');});
       return;}
@@ -5570,7 +5614,7 @@ async function fFix(){var last=null;for(var i=FL.length-1;i>=0;i--)if(FL[i].r===
   var sp=fEl('fSt');try{var j=await gPatient(function(){return gCall(gGet(),{sys:'You are a British English teacher. A Hungarian student (level '+g.o.lvl+') wrote or said the text below. Return ONLY a JSON object {"corrected":"the corrected natural English version, or the same text if it is already correct","note":"one or two short sentences in Hungarian explaining the main mistakes, or praise if there are none"}.',user:last},false);},{alive:function(){return !!fEl('fSt');},onWait:function(e,c,ctl){gSetWait(sp,e,c,ctl);}});
     gWaitDone(sp,'');var m='Javított változat: '+String(j.corrected||last)+'\n'+String(j.note||'');fAdd('t',m);fSt('');}catch(e){gWaitDone(sp,gHuman(e));}}
 function renderF(){var v=fEl('fview');if(!v)return;var o=fGet(),cv=cvGet();
-  v.innerHTML='<div class="qc"><div class="qh" style="background:#2a9d8f"><span>Szabad beszélgetés</span><button type="button" class="reset" id="fBack" style="margin:0">‹ Vissza</button></div><div class="qb">'+
+  v.innerHTML='<div class="qc"><div class="qh" style="background:#2a9d8f"><span>Szabad beszélgetés</span><button type="button" class="reset" id="fBack" style="margin:0">‹ Főoldal</button></div><div class="qb">'+
   '<p class="hint">Beszélgess angolul, bármiről. A tanár válaszol, és kérdez. </p>'+
   '<div class="vrow"><select id="fTeach" aria-label="Tanár"><option value="m">Tanár úr (férfi hang)</option><option value="f">Tanárnő (női hang)</option></select><select id="fVoice" aria-label="Hang"><option value="phone">Hang: a telefon hangja</option><option value="gem">Hang: Google Gemini</option></select></div>'+
   '<div class="chat" id="fLog"></div><p class="hint" id="fSt" role="status"></p><div id="fCmd" hidden>'+cmdHtml('fCmdI')+'</div>'+
@@ -5883,7 +5927,7 @@ try{if(navigator.connection&&navigator.connection.addEventListener)navigator.con
   function add(k,m){try{var a=get();a.push({t:Date.now(),k:k,m:String(m).slice(0,200)});if(a.length>200)a=a.slice(-200);lsSet(K,JSON.stringify(a));}catch(e){}}
   window.vlog=add;
   function fmt(t){var d=new Date(t),z=function(n){return ('0'+n).slice(-2);};return d.getFullYear()+'-'+z(d.getMonth()+1)+'-'+z(d.getDate())+' '+z(d.getHours())+':'+z(d.getMinutes());}
-  var CH={v140:'Szavak fordítása: kötőjeles, kiemelt szavak (energy-saving, life-expectancy stb.) is illeszkednek a mondathoz',v139:'Szavak fordítása: a ragos alak (pl. epidemics) is illeszkedik a mondathoz, nem jön a „nem illeszthető össze” üzenet',v138:'Képváltás, Új kép, Új ötlet: a kártya a hátoldalán marad, nem fordul vissza; a trükk-szövegek is frissülnek',v137:'Hiányzó hangok: az Elkészítés gomb nem marad hang nélkül, ha éppen dolgozik valami, kiírja és megvárja',v136:'Új témakörök: Szabadidő és kultúra, Vásárlás, Média (117 új kártya), 7 szövegjavítás',v69:'Hangok a privát tárból, a Worker közvetítésével',v70:'Gemini automatikus modellváltás, mikrofon-segítség, Karmester Gemini napló',v71:'Verzió-követő, GitHub kulcs háttérben (admin), „minden szó" a Hallgatásban, mai haladás törlése',v72:'Hallgatás: alapból a letöltött Piper hang',v73:'Gemini: modelllista automatikus lekérése, rossz modellek kihagyása, hibakód kiírása',v74:'Gemini admin hozzáférés: állapotsor, közös kulcs azonosítója, Worker CORS javítás',v75:'Mikrofon: csendes felvétel; a hang csak küldéskor vagy hosszabb csend után megy a Geminihez',v76:'Gemini állapotsor: utolsó sikeres hívás ideje, használt modell',v77:'Beszélgetés: adaptív szövegdoboz, az oldallal együtt növő beszélgetés',v78:'Hangos beszélgetés: a szövegdoboz beküldés után kiürül',v79:'Hangparancsok a „Hallgatlak" alatt, a beállításokból kikerültek',v80:'Gemini hang: modellválasztás a Google listájából, működő modellre váltás',v81:'Egészség-ellenőrzés: a háttérkulcsot a Workeren át ellenőrzi',v82:'Gemini-hiba beszélgetés közben: pásztázó sáv, háttér-újrapróbálás, a tanár elnézést kér',v83:'Minden Gemini-hibánál egységes kezelés: sáv, újrapróbálás, gombok',v84:'Piper hang: a darabok egy hangfájllá fűzve, dadogás nélkül',v85:'Felolvasás rövid egységekben, hogy a Spotify csak halkuljon',v86:'Piper és Gemini hang Web Audióval, a háttérzene nem áll le; állítható hangerő',v87:'Új témakör: Sport (49 kártya); három kártya átnevezve',v88:'A magyar hang a rövidítéseket teljes alakban mondja; az angol a sy-t is feloldja',v89:'Hangok készítése: automata plafon a telefon adataiból, lefagyás előtti visszaváltás',
+  var CH={v142:'Új: Papírra írás (fotó a papírról, Gemini kiolvassa és javítja); Főoldal gombok mindenhol pirosak; Szabad beszélgetésnél Főoldal; esedékesnél mindig a legrégebbi jön; kép nélküli kártyán jelzés; slate és tidal trükk',v141:'Epidemic: új memóriatrükk az epicentrummal',v140:'Szavak fordítása: kötőjeles, kiemelt szavak (energy-saving, life-expectancy stb.) is illeszkednek a mondathoz',v139:'Szavak fordítása: a ragos alak (pl. epidemics) is illeszkedik a mondathoz, nem jön a „nem illeszthető össze” üzenet',v138:'Képváltás, Új kép, Új ötlet: a kártya a hátoldalán marad, nem fordul vissza; a trükk-szövegek is frissülnek',v137:'Hiányzó hangok: az Elkészítés gomb nem marad hang nélkül, ha éppen dolgozik valami, kiírja és megvárja',v136:'Új témakörök: Szabadidő és kultúra, Vásárlás, Média (117 új kártya), 7 szövegjavítás',v69:'Hangok a privát tárból, a Worker közvetítésével',v70:'Gemini automatikus modellváltás, mikrofon-segítség, Karmester Gemini napló',v71:'Verzió-követő, GitHub kulcs háttérben (admin), „minden szó" a Hallgatásban, mai haladás törlése',v72:'Hallgatás: alapból a letöltött Piper hang',v73:'Gemini: modelllista automatikus lekérése, rossz modellek kihagyása, hibakód kiírása',v74:'Gemini admin hozzáférés: állapotsor, közös kulcs azonosítója, Worker CORS javítás',v75:'Mikrofon: csendes felvétel; a hang csak küldéskor vagy hosszabb csend után megy a Geminihez',v76:'Gemini állapotsor: utolsó sikeres hívás ideje, használt modell',v77:'Beszélgetés: adaptív szövegdoboz, az oldallal együtt növő beszélgetés',v78:'Hangos beszélgetés: a szövegdoboz beküldés után kiürül',v79:'Hangparancsok a „Hallgatlak" alatt, a beállításokból kikerültek',v80:'Gemini hang: modellválasztás a Google listájából, működő modellre váltás',v81:'Egészség-ellenőrzés: a háttérkulcsot a Workeren át ellenőrzi',v82:'Gemini-hiba beszélgetés közben: pásztázó sáv, háttér-újrapróbálás, a tanár elnézést kér',v83:'Minden Gemini-hibánál egységes kezelés: sáv, újrapróbálás, gombok',v84:'Piper hang: a darabok egy hangfájllá fűzve, dadogás nélkül',v85:'Felolvasás rövid egységekben, hogy a Spotify csak halkuljon',v86:'Piper és Gemini hang Web Audióval, a háttérzene nem áll le; állítható hangerő',v87:'Új témakör: Sport (49 kártya); három kártya átnevezve',v88:'A magyar hang a rövidítéseket teljes alakban mondja; az angol a sy-t is feloldja',v89:'Hangok készítése: automata plafon a telefon adataiból, lefagyás előtti visszaváltás',
     v93:'Példamondat-fordítások: készítés, csomag fel- és letöltése, Excel be/ki; szavak koppintása a mondatban',v94:'Fordítás automatikus indítása és ütemezése',v95:'Profil-szerver alapcím beállítása',v96:'Kikerült kártyák maradék adatainak takarítása',v97:'Sport témakör: memóriatrükkök és ábrák mind a 49 kártyához',
     v105:'Gyakorlás: hibás szavak újragyakorlása, játékonkénti rekordok, „Új rekord!" jutalom csak rekordnál',v108:'Képek: próbakép-rács és jóváhagyás (3 kép), stílus-megjegyzés',v109:'Képek: a keretre vonatkozó hibaüzenet magyarázata',v110:'Képek: kézi import a Gemini-alkalmazásból (promptok letöltése, fájlok párosítása)',v111:'Képek: kisebb javítás',v112:'Képek: Cloudflare Worker alapú generálás (Worker cím és kulcs)',
     v113:'Jobbra húzás a kártya elején „Jó" értékelés; Gemini képgenerálás törölve',v114:'Képek: Worker cím és kulcs Mentés/Törlés, Kapcsolat próbája',v115:'Képgenerálás jog adminoknak (admin oldali kapcsoló)',v116:'Előző kép visszaállítása (30 nap)',v117:'Új ötlet gomb: új memóriatrükk, leírás és kép; admin kapcsoló',v118:'Régi kép és szöveg 100 napig megmarad; „Frissült" felirat a felhasználóknál',v119:'Képek megjelenítése galéria: 25/50/100/összes, szűrés, keresés',v120:'Változattörténet kártyánként: Vissza és Következő gomb (legfeljebb 10 változat)',v121:'Keret-jelző UTC éjfélhez igazítva, magyar idejű kiírás',v122:'Késő Cloudflare-nullázás magyarázata a hibaüzenetben',v123:'Eredeti Cloudflare-üzenet elöl, Képgenerálás próbája gomb, pontosabb kvótafelismerés',v124:'Verzió-követő: a Claude változási pontjai tömören, törölhetetlenül a táblában',v135:'Verzió-követő: a Claude változási pontjai minden új verziónál megjelennek (korábban a v130 felett nem látszottak); Worker v20 sor',v134:'Új Excel (8): mind az 59 egyéni jegyzet beépítve a kártyák magyarázatába („A jegyzeted:”), elírások javítva',v133:'Nincs saját képlimit: a Cloudflare dönt; hibánál a Worker a második fiókkal próbál, minden hibát és a második fiók használatát a Karmester naplózza',v132:'Napi képlimit alapból 30 (a Cloudflare 10 000 egység kitart a kézi Új kép/Új ötlet számára is), becsült fogyasztás kiírva',v131:'Új kép/Új ötlet mindig megpróbálja a generálást (a második fiók is), nem blokkol a keret-jelzővel; a jelző 1 óra múlva lejár; részletes hibaüzenet fiókonként',v130:'Új kép és Új ötlet a háttérben fut (kártyánként, a tanulás közben), mindig jelez; a felhős mentés emlékeztető csak 3 nap után és csak tényleges változásnál',v129:'Karmester mindig pótolja a szófordítás-hiányt (20 percenként, kikapcsolás nélkül); felhasználónál hiányzó kártyánál újra letölti a táblázatot',v128:'Szófordítás automatikusan: minden hiányzó vagy hibás kártya, folyamatosan, ellenőrzés-jelzéssel',v127:'Admin: hiányzó szófordításnál gomb a kártyán, ami elkészíti és feltölti',v126:'Képprompt: a szereplők európaiak és jobbkezesek',v125:'Jobb képprompt: a szereplő fizikai cselekvése, a hangutánzó tárgy kölcsönhatása; szigorúbb memóriatrükk-szabályok, önellenőrzés és újrapróbálás'},
@@ -6544,7 +6588,9 @@ function imCands(){return DATA.filter(function(d){return d.cap&&!IMX.h[d.id];});
 function picHtml(d){var u=IM[d.id];
   if(u){var lb=imLabel(d);return '<figure class="pic pimg" data-id="'+d.id+'">'+(IMU[d.id]&&Date.now()-IMU[d.id]<2500?'<div class="picnew">Frissült</div>':'')+(lb?'<div class="piclab">'+esc(lb)+'</div>':'')+'<img src="'+u+'" alt="Illusztráció" draggable="false">'+(isAdm()?'<button type="button" class="imre" data-id="'+d.id+'">↻ Új kép</button>'+imIdeaBtn(d.id)+imNavBtns(d.id):'')+'<figcaption>'+d.cap+'</figcaption></figure>';}
   try{imEnsure(d.id);}catch(e){}
-  return d.svg?'<figure class="pic" data-id="'+d.id+'"><svg viewBox="0 0 220 140" role="img" aria-label="Illusztráció">'+d.svg+'</svg><figcaption>'+d.cap+'</figcaption></figure>':'';}
+  if(d.svg)return '<figure class="pic" data-id="'+d.id+'"><svg viewBox="0 0 220 140" role="img" aria-label="Illusztráció">'+d.svg+'</svg><figcaption>'+d.cap+'</figcaption></figure>';
+  if(d.cap)return '<figure class="pic nopic" data-id="'+d.id+'"><div class="picnone">Ehhez a kártyához még nincs kép'+(isAdm()?'':', hamarosan megjelenik')+'</div>'+(isAdm()?'<button type="button" class="imre" data-id="'+d.id+'">🖼 Kép készítése</button>'+imIdeaBtn(d.id):'')+'<figcaption>'+d.cap+'</figcaption></figure>';
+  return '';}
 function imRefresh(id){var d=null;for(var i=0;i<DATA.length;i++)if(DATA[i].id===id){d=DATA[i];break;}if(!d)return;
   document.querySelectorAll('figure.pic[data-id="'+id+'"]').forEach(function(f){var p=f.parentNode,t=document.createElement('div');t.innerHTML=picHtml(d);if(t.firstChild)f.replaceWith(t.firstChild);
     /* a kártya hátoldalán marad: a trükk-dobozok is az aktuális változatot mutatják */
@@ -6792,7 +6838,7 @@ document.addEventListener('click',function(e){var b=e.target.closest&&e.target.c
   imxLoad().then(function(){stat();setTimeout(function(){imxFetch(false).then(function(){stat();}).catch(function(){});mtFetch(false).catch(function(){});},6000);});
 })();
 
-var APPV='v140';
+var APPV='v142';
 var PFRA='ABCDEFGHJKLMNPQRSTUVWXYZ23456789';
 function pfRecGen(){var u=crypto.getRandomValues(new Uint8Array(16)),k='';for(var i=0;i<16;i++)k+=PFRA[u[i]&31];return k;}
 function pfRecFmt(k){return String(k).replace(/(.{4})(?=.)/g,'$1-');}
