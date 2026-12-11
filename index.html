@@ -220,7 +220,6 @@ body{zoom:var(--fs,1)}
 .hb.pg{background-image:linear-gradient(90deg,color-mix(in srgb,var(--cc) 20%,transparent) var(--p),transparent var(--p))}
 .hb.main{border-width:2px}
 .modebar select{flex:1;min-width:0;font:inherit;padding:9px 8px;border-radius:8px;border:1px solid var(--line);background:var(--card);color:var(--fg)}
-.star{margin-left:auto;background:none;border:0;color:#fff;font-size:1.7rem;line-height:1;padding:0 4px;cursor:pointer;-webkit-tap-highlight-color:transparent}
 .typ{display:flex;gap:8px;margin-top:14px}
 .typ input{flex:1;min-width:0;font:inherit;font-size:1.1rem;padding:10px;border:1.5px solid var(--line);border-radius:8px;background:var(--card);color:var(--fg)}
 .res{border-radius:8px;padding:8px 12px;font-size:1rem;margin-top:10px}
@@ -362,8 +361,7 @@ body:has(.rw) #kBars{display:none!important}
     <div class="vrow"><button class="reset" id="rzToday" type="button">Mai új szó számláló nullázása</button></div>
     <div class="vrow"><button class="reset" id="rzDay" type="button">A mai nap haladásának törlése</button></div>
     <div class="vrow"><button class="reset" id="rzHard" type="button">Nehéz szavak jelzésének törlése</button></div>
-    <div class="vrow"><button class="reset" id="rzStar" type="button">Csillagok törlése</button></div>
-    <div class="vrow"><button class="reset" id="rzStat" type="button">Statisztika és napi sorozat törlése</button></div>
+        <div class="vrow"><button class="reset" id="rzStat" type="button">Statisztika és napi sorozat törlése</button></div>
     <div class="vrow"><button class="reset" id="rzAll" type="button">Teljes haladás törlése</button></div>
     <p class="msg" id="rzMsg" role="status"></p>
   </details>
@@ -3575,7 +3573,7 @@ DATA.forEach(function(d,i){if(PICS[i]){d.svg=PICS[i].svg;d.cap=PICS[i].cap;}});
 var CATS={fam:{n:'Család',c:'#c0262d'},env:{n:'Környezet',c:'#2f8f5b'},srv:{n:'Szolgáltatások',c:'#2a6fb0'},work:{n:'Munka',c:'#b8650f'},edu:{n:'Tanulás',c:'#7a4fb0'},idi:{n:'Kifejezések',c:'#18898f'},spo:{n:'Sport',c:'#5d69b1'},soc:{n:'Társadalom',c:'#b0447a'},trv:{n:'Utazás',c:'#54a654'},hou:{n:'Lakóhely',c:'#8eb021'},hea:{n:'Egészség',c:'#1a75b8'},eat:{n:'Étkezés',c:'#4bc4e0'},lei:{n:'Szabadidő és kultúra',c:'#6c9ab8'},shp:{n:'Vásárlás',c:'#d87c8a'},med:{n:'Média',c:'#9e8370'}};
 var CAT_ORDER=['fam','env','env','env','env','srv','srv','srv','srv','work','edu','idi'];
 DATA.forEach(function(d,i){d.cat=d.cat||CAT_ORDER[i]||'idi';});
-function band(d){var c=CATS[d.cat],s=st[d.id]&&st[d.id].s;return '<div class="band" style="background:'+c.c+'"><span>'+c.n+'</span><button type="button" class="star" aria-label="Csillagozás" aria-pressed="'+(s?'true':'false')+'">'+(s?'\u2605':'\u2606')+'</button></div>';}
+function band(d){var c=CATS[d.cat];return '<div class="band" style="background:'+c.c+'"><span>'+c.n+'</span></div>';}
 function tricksHtml(d){
   return [d.t1,d.t2].map(function(t,k){
     var body=t||'';
@@ -3873,13 +3871,9 @@ function flush(){
 function save(){saveLocal();queued=true;flush();try{pfDirty();}catch(e){}}
 function S(id){return st[id]||(st[id]={due:0,ivl:0,reps:0,ease:2.5,seen:0,t:0});}
 function SI(i){return S(DATA[i].id);}
-function plan(c,r){
-  var ivl=c.ivl,reps=c.reps,ease=c.ease,wait;
+function plan(c,r){ var ivl=c.ivl,reps=c.reps,ease=c.ease,wait;
   if(r===0){reps=0;ivl=0;ease=Math.max(1.3,ease-.2);wait=MIN;}
-  else if(r===1){ivl=Math.max(1,Math.round(ivl*1.2));reps++;wait=ivl*DAY;}
-  else if(r===2){ivl=reps===0?1:reps===1?3:Math.round(ivl*ease);reps++;wait=ivl*DAY;}
-  else if(r===3){ivl=reps===0?4:Math.round(Math.max(ivl,3)*ease*1.3);reps++;ease+=.15;wait=ivl*DAY;}
-  else{ivl=r===4?15:30;reps++;wait=ivl*DAY;}
+  else{ivl=[0,1,2,5,15,30][r];reps++;wait=ivl*DAY;}
   return {wait:wait,ivl:ivl,reps:reps,ease:ease};
 }
 function fmt(ms){
@@ -3902,16 +3896,15 @@ function effDir(){return PREF.dir==='lis'&&!('speechSynthesis' in window)?'en':P
 function typing(){return PREF.typ===1&&effDir()!=='en';}
 function shuffle(a){a=a.slice();for(var i=a.length-1;i>0;i--){var j=Math.floor(Math.random()*(i+1)),t=a[i];a[i]=a[j];a[j]=t;}return a;}
 function hardList(){var r=[];DATA.forEach(function(d,i){if((SI(i).lap||0)>=2)r.push(i);});return r;}
-function starList(){var r=[];DATA.forEach(function(d,i){if(SI(i).s)r.push(i);});return r;}
 function modeList(){
-  if(MODE==='hard')return hardList();if(MODE==='star')return starList();
+  if(MODE==='hard')return hardList();
   if(MODE.indexOf('cats:')===0){var ks=MODE.slice(5).split(','),q=[];DATA.forEach(function(d,i){if(ks.indexOf(d.cat)>=0)q.push(i);});return q;}
   if(MODE.indexOf('cat:')===0){var k=MODE.slice(4),r=[];DATA.forEach(function(d,i){if(d.cat===k)r.push(i);});return r;}
   return DATA.map(function(d,i){return i;});}
 function buildModeSel(){
   var s=document.getElementById('modeSel');if(!s)return;
   var cnt={};DATA.forEach(function(d){cnt[d.cat]=(cnt[d.cat]||0)+1;});
-  var o='<option value="learn">Tanulás (ismétlés és új szavak)</option><option value="hard">Nehéz szavak ('+hardList().length+')</option><option value="star">Csillagozottak ('+starList().length+')</option>';
+  var o='<option value="learn">Tanulás (ismétlés és új szavak)</option><option value="hard">Nehéz szavak ('+hardList().length+')</option>';
   Object.keys(CATS).forEach(function(k){if(cnt[k])o+='<option value="cat:'+k+'">Tanulás: '+esc(CATS[k].n)+' ('+cnt[k]+')</option>';});
   o+='<option value="all">Gyakorlás: minden kártya ('+DATA.length+')</option>';
   if(MODE.indexOf('cats:')===0){o+='<option value="'+MODE+'">Tanulás: '+MODE.slice(5).split(',').map(function(k){return CATS[k]?esc(CATS[k].n):k;}).join(', ')+'</option>';}
@@ -3931,6 +3924,8 @@ function dueInfo(cs){
   dl.sort(function(a,b){return SI(a).due-SI(b).due;});
   rvRoll();var room=revRoom(),k=0,el=[];
   dl.forEach(function(i){var c=SI(i);if(SET.rvi[DATA[i].id]||(c.f&&dkey(c.f)===tk))el.push(i);else if(k<room){el.push(i);k++;}});
+  var fr=[],ot=[];el.forEach(function(i){var c=SI(i);(c.f&&dkey(c.f)===tk&&(c.reps||0)===0?fr:ot).push(i);});
+  if(fr.length&&ot.length){fr.forEach(function(i){var h=0,t=String(DATA[i].id)+tk;for(var q=0;q<t.length;q++)h=(h*31+t.charCodeAt(q))>>>0;ot.splice(h%(ot.length+1),0,i);});el=ot;}
   return {dl:dl,el:el,nw:nw,soon:soon,rest:dl.length-el.length};}
 function easyOf(c){if(!c||!c.seen)return false;if(c.r!=null)return c.r>=3;return c.ease>2.51&&c.ivl>=4;}
 function easyCnt(){var o={};DATA.forEach(function(d,i){if(easyOf(SI(i)))o[d.cat]=(o[d.cat]||0)+1;});return o;}
@@ -3949,7 +3944,7 @@ function pick(){
 }
 function stats(){
   var now=Date.now(),n=0,du=0,dn=0;
-  var I0=dueInfo(null);du=I0.el.length+(I0.soon>=0?1:0);DATA.forEach(function(d,i){var c=SI(i);if(c.ivl>=1)dn++;});
+  var I0=dueInfo(null);du=I0.el.length+(I0.soon>=0?1:0);DATA.forEach(function(d,i){if(easyOf(SI(i)))dn++;});
   n=SET.limit?(newDone()+'/'+SET.limit+(SET.xd===dkey(now)&&SET.x?'+'+SET.x:'')):String(newDone());
   document.getElementById('sNew').textContent=n;document.getElementById('sDue').textContent=du;document.getElementById('sDone').textContent=dn;
   buildModeSel();if(window.fillCat)fillCat();
@@ -5189,7 +5184,7 @@ function buildHome(){
   o+=ae()+ah('l','Hallgatás',lsN+' szó');o+='<div class="hr"><button type="button" class="hb" data-l="1"><i style="background:#7a5cc7"></i><span>Szavak hallgatása<small>Angolul, majd magyarul, ismételve, a megtanult szavakból</small></span><em>'+lsN+'</em></button></div>';
   var pmN=0;try{pmN=pmElig({src:'l'}).length;}catch(e){}
   o+=ae()+ah('p','Gyakorlás',Object.keys(GM).length+' játék');Object.keys(GM).forEach(function(k){o+='<div class="hr"><button type="button" class="hb" data-p="'+k+'"><i style="background:'+GM[k].c+'"></i><span>'+GM[k].t+'<small>'+GM[k].s+'</small></span><em>'+pmN+'</em></button></div>';});
-  o+=ae()+ah('e','Egyéb','3');o+=b('hard','var(--red)','Nehéz szavak','Legalább kétszer Újra',hardList().length)+b('star','#d9a400','Csillagozottak','',starList().length)+b('all','var(--muted)','Minden kártya','Gyakorlás',DATA.length);
+  o+=ae()+ah('e','Egyéb','2');o+=b('hard','var(--red)','Nehéz szavak','Legalább kétszer Újra',hardList().length)+b('all','var(--muted)','Minden kártya','Gyakorlás',DATA.length);
   o+='</div>';h.innerHTML=o;
   h.querySelectorAll('.ah').forEach(function(x){x.addEventListener('click',function(){HOMEOPEN=(HOMEOPEN===x.dataset.s)?null:x.dataset.s;h.querySelectorAll('.ah').forEach(function(y){var op=y.dataset.s===HOMEOPEN;y.setAttribute('aria-expanded',op);y.nextElementSibling.hidden=!op;});if(HOMEOPEN)try{x.scrollIntoView({block:'nearest'});}catch(e){}});});
   h.querySelectorAll('.hb[data-m]').forEach(function(x){x.addEventListener('click',function(){MODE=x.dataset.m;QUEUE=null;showView('study');});});
@@ -5289,9 +5284,6 @@ function render(){
   picHtml(d)+tricksHtml(d)+'</div></div></div></div></div>';
   setRates();bindDrag();fit();wtInit(d,dir);wtMissBtn(d,dir);
   stage.querySelectorAll('.say').forEach(function(b){if(!('speechSynthesis' in window)){b.remove();return;}b.addEventListener('click',function(){if(b.classList.contains('sayhu')){cardSayHu();return;}speak(b.classList.contains('sayf')?sayText(DATA[cur]):sayTarget(DATA[cur]));});});
-  stage.querySelectorAll('.star').forEach(function(b){b.addEventListener('click',function(){
-    var c=S(DATA[cur].id);c.s=c.s?0:1;c.t=Date.now();save();
-    stage.querySelectorAll('.star').forEach(function(x){x.textContent=c.s?'\u2605':'\u2606';x.setAttribute('aria-pressed',c.s?'true':'false');});buildModeSel();});});
   var tb=document.getElementById('typBtn'),ti=document.getElementById('typIn');
   if(tb)tb.addEventListener('click',checkTyped);
   if(ti)ti.addEventListener('keydown',function(e){if(e.key==='Enter'){e.preventDefault();checkTyped();}});
@@ -5416,7 +5408,7 @@ function rate(r,force){
 var FRON=lsGet('szokartya-fr')!=='0';
 function bindDrag(){
   var el=document.getElementById('drag'),sx=0,dx=0,down=false,moved=false,tapTok=null;
-  el.addEventListener('pointerdown',function(e){if(e.target.closest&&e.target.closest(flipped?'.say,.star,button,a,.imnav,.imnd':'.say,.star,.typ'))return;down=true;moved=false;sx=e.clientX;dx=0;tapTok=(WT.ok&&e.target.closest)?e.target.closest('.wtk'):null;el.classList.add('free');try{el.setPointerCapture(e.pointerId);}catch(x){}});
+  el.addEventListener('pointerdown',function(e){if(e.target.closest&&e.target.closest(flipped?'.say,button,a,.imnav,.imnd':'.say,.typ'))return;down=true;moved=false;sx=e.clientX;dx=0;tapTok=(WT.ok&&e.target.closest)?e.target.closest('.wtk'):null;el.classList.add('free');try{el.setPointerCapture(e.pointerId);}catch(x){}});
   el.addEventListener('pointermove',function(e){
     if(!down)return;dx=e.clientX-sx;
     if(Math.abs(dx)>8)moved=true;
@@ -5465,8 +5457,6 @@ document.addEventListener('keydown',function(e){
     done('A mai nap haladása törölve: '+n+' ma kezdett szó visszaállt újra, a statisztika mai sora nulla.'+(m?' A ma ismételt '+m+' régebbi szó állása megmaradt, mert annak előző állapotát nem őrzöm.':''));});
   arm('rzHard',function(){return 'Nehéz szavak jelzésének törlése';},function(){
     var n=0;Object.keys(st).forEach(function(i){var c=st[i];if(c&&c.lap){c.lap=0;touch(c);n++;}});done('A nehéz jelzés törölve ('+n+' szó).');});
-  arm('rzStar',function(){return 'Csillagok törlése';},function(){
-    var n=0;Object.keys(st).forEach(function(i){var c=st[i];if(c&&c.s){c.s=0;touch(c);n++;}});done('A csillagok törölve ('+n+' szó).');});
   arm('rzStat',function(){return 'Statisztika és napi sorozat törlése';},function(){clearStats();stats();say('A statisztika és a napi sorozat törölve.');});
   arm('rzAll',function(){return 'Teljes haladás törlése';},function(){
     var n=0;Object.keys(st).forEach(function(i){st[i]=blank();n++;});clearStats();done('Minden haladás törölve (kártyák, nehéz jelzés, csillagok, statisztika). A beállítások megmaradtak.');});
@@ -5562,7 +5552,7 @@ var COLN={'piros':'#c0262d','kék':'#2a6fb0','kek':'#2a6fb0','zöld':'#2f8f5b','
 var $=function(i){return document.getElementById(i);},msg=$('xMsg'),pend=null;
 function say(t){msg.textContent=t;}
 function plB(h){return plain(String(h||'').replace(/<span class="blank" style="min-width:7em"><\/span>/g,'.........').replace(/<span class="blank"><\/span>/g,'......'));}
-function status(d){var c=st[d.id];if(!c||!c.seen)return 'Új';if(c.ivl<1)return 'Tanulás alatt';var dt=new Date(c.due);return 'Tanult, következő: '+dkey(dt.getTime())+' ('+c.ivl+' nap)';}
+function status(d){var c=st[d.id];if(!c||!c.seen)return 'Új';if(!easyOf(c))return 'Tanulás alatt';var dt=new Date(c.due);return 'Tanult, következő: '+dkey(dt.getTime())+' ('+c.ivl+' nap)';}
 function rowOf(d){var g=CATS[d.cat]||CATS.idi;
   return [d.id,g.n,g.c,d.en,plain(d.hu),plB(d.front),plain(d.back),d.hint||'',d.irr||'',plain(d.t1||''),plain(d.t2||''),plain(d.cap||''),status(d)];}
 function table(){return [HEAD].concat(DATA.map(rowOf));}
@@ -5714,7 +5704,7 @@ try{if(localStorage.getItem('szokartya-ed-prev'))$('xUndo').hidden=false;}catch(
     var wk={};Object.keys(SET.lg||{}).forEach(function(k){var m=mdate(ymd(k));if(m===mon)return;var e=SET.lg[k]||[0,0,0],w=wk[m]||(wk[m]=[0,0,0]);w[0]+=e[0]||0;w[1]+=e[1]||0;w[2]+=e[2]||0;});
     var wks=Object.keys(wk).map(Number).sort(function(a,b){return b-a;}).filter(function(m){return wk[m][0]>0;});
     function wl(m){var w=wk[m];return '<li>'+sh(m)+'–'+sh(m+6*DAY)+': <b>'+w[0]+'</b> ismétlés, ebből '+w[2]+' új szó, pontosság '+(w[0]?Math.round(w[1]/w[0]*100):0)+'%</li>';}
-    var learned=0,hard=DATA.map(function(d,i){var c=SI(i);if(c.ivl>=1)learned++;return {en:d.en,l:c.lap||0};}).filter(function(x){return x.l>0;}).sort(function(a,b){return b.l-a.l;}).slice(0,5);
+    var learned=0,hard=DATA.map(function(d,i){var c=SI(i);if(easyOf(c))learned++;return {en:d.en,l:c.lap||0};}).filter(function(x){return x.l>0;}).sort(function(a,b){return b.l-a.l;}).slice(0,5);
     var h2='<p>'+svg+'</p><p><span style="color:var(--ok)">■</span> jó válasz, <span style="color:var(--red)">■</span> újra</p>';
     h2+='<p>Ez a hét ('+sh(mon)+'–'+sh(mon+6*DAY)+', hétfőtől vasárnapig): <b>'+tn+'</b> ismétlés, ebből <b>'+tnew+'</b> új szó, pontosság: <b>'+(tn?Math.round(tok/tn*100):0)+'%</b>.</p>';
     h2+='<p>Sorozat: <b>'+streak()+'</b> nap egymás után. Tanult szavak: <b>'+learned+'</b> / '+DATA.length+'.</p>';
@@ -6205,7 +6195,7 @@ try{if(navigator.connection&&navigator.connection.addEventListener)navigator.con
   function add(k,m){try{var a=get();a.push({t:Date.now(),k:k,m:String(m).slice(0,200)});if(a.length>200)a=a.slice(-200);lsSet(K,JSON.stringify(a));}catch(e){}}
   window.vlog=add;
   function fmt(t){var d=new Date(t),z=function(n){return ('0'+n).slice(-2);};return d.getFullYear()+'-'+z(d.getMonth()+1)+'-'+z(d.getDate())+' '+z(d.getHours())+':'+z(d.getMinutes());}
-  var CH={v152:'Gyakorlási pontok: minden szónak 0–10 pontja van (100% = begyakorolt), napi legfeljebb +2/−2 változással; minden gyakorlás végén összegző ablak; Diktálás: hiba után hibátlan újrabeírással nincs büntetés, napi 5 vagy 10 betű segítség; Beállítások: Gyakorlási állapot lista (összes / érintett szavak). A Memóriajáték nem ad pontot.',v151:'Témakörök: a kártya háttere halványan kitöltődik aszerint, hány szót jelöltél Könnyűre (vagy 15/30 napra), a szám pedig „könnyű / összes” (pl. 12/57). A korábbi értékeléseknél becsli, mostantól pontosan számol.',v150:'Teljes ellenőrzés: a Karmester naponta egyszer (wifin) és új verzió után ellenőrzi a hangokat (tár és telefon, sérült fájlokat is), a képeket és a szófordítást, és javítja a hiányt. Mobilneten csak kérdezve tölt. Kézzel: Karmester napló, Teljes ellenőrzés most.',v149:'A példamondat és a szó közötti szófordítás sávja újra az eredeti világos hátterű (egy ütköző stílus tette szürkévé és szűkítette). Ha egy Piper hang nincs a telefonon, kiírja, miért szól a telefon hangja.',v148:'Egyetlen hangbeállítás: a „Hang beállítása” menü férfi/női választása dönt a beszélgetőpartnerről, a tanárról és a kifejezés-felolvasóról (a többi helyen ez eltűnt). A Karmester most a Beszélgetés angol kérdésmondatainak hangját is ellenőrzi és pótolja. A hibák piros aláhúzással vannak jelölve (nem karikával); a lenti szóra koppintva szaggatottra vált az aláhúzás, gyorsan kétszer koppintva a szó „rosszul olvasott, nem hiba” lesz (a naplóba is). Sor alapú hibajelölés: a Gemini a sorokat jelöli meg, a szavak pontos helyét az app számolja ki a tintából, így a piros dobozok a szavakon vannak. A szószámot az app maga számolja. Írásnapló: a Papírra írás és a Munkafüzet-ellenőrzés után a bevitt szöveg, a javított változat, a pontok és a hibák automatikusan mentődnek (kép nélkül), másolható és letölthető, és a profilmentéssel a felhőbe is kerül.',v147:'Munkafüzet-ellenőrzés: a feladat és a válaszok egy lapon vannak, egyben olvassa be (magyar vagy angol feladat, több kérdés, több A4 lap), kérdésenkénti értékeléssel',v146:'Új: Munkafüzet-ellenőrzés a Papírra írásnál (géppel írt feladat + papírra írt válasz, vizsgaszerű értékelés); a képeket a telefon a szövegre vágja feltöltés előtt, így kevesebb adat megy a Geminihez',v145:'Papírra írás: nemcsak kézírást, hanem a képen látható nyomtatott angol szöveget is kiolvassa és ellenőrzi',v144:'Papírra írás: a feltöltés és a kiolvasás állapota (másodpercszámlálóval) a gombok alatt látszik, a kiválasztott kép azonnal megjelenik',v143:'Papírra írás: a hibák a fotón jelennek meg (piros keret a hibás szón, szaggatott a bizonytalan olvasaton, koppintásra javítás és magyarázat); egyetlen Gemini-hívás',v142:'Új: Papírra írás (fotó a papírról, Gemini kiolvassa és javítja); Főoldal gombok mindenhol pirosak; Szabad beszélgetésnél Főoldal; esedékesnél mindig a legrégebbi jön; kép nélküli kártyán jelzés; slate és tidal trükk',v141:'Epidemic: új memóriatrükk az epicentrummal',v140:'Szavak fordítása: kötőjeles, kiemelt szavak (energy-saving, life-expectancy stb.) is illeszkednek a mondathoz',v139:'Szavak fordítása: a ragos alak (pl. epidemics) is illeszkedik a mondathoz, nem jön a „nem illeszthető össze” üzenet',v138:'Képváltás, Új kép, Új ötlet: a kártya a hátoldalán marad, nem fordul vissza; a trükk-szövegek is frissülnek',v137:'Hiányzó hangok: az Elkészítés gomb nem marad hang nélkül, ha éppen dolgozik valami, kiírja és megvárja',v136:'Új témakörök: Szabadidő és kultúra, Vásárlás, Média (117 új kártya), 7 szövegjavítás',v69:'Hangok a privát tárból, a Worker közvetítésével',v70:'Gemini automatikus modellváltás, mikrofon-segítség, Karmester Gemini napló',v71:'Verzió-követő, GitHub kulcs háttérben (admin), „minden szó" a Hallgatásban, mai haladás törlése',v72:'Hallgatás: alapból a letöltött Piper hang',v73:'Gemini: modelllista automatikus lekérése, rossz modellek kihagyása, hibakód kiírása',v74:'Gemini admin hozzáférés: állapotsor, közös kulcs azonosítója, Worker CORS javítás',v75:'Mikrofon: csendes felvétel; a hang csak küldéskor vagy hosszabb csend után megy a Geminihez',v76:'Gemini állapotsor: utolsó sikeres hívás ideje, használt modell',v77:'Beszélgetés: adaptív szövegdoboz, az oldallal együtt növő beszélgetés',v78:'Hangos beszélgetés: a szövegdoboz beküldés után kiürül',v79:'Hangparancsok a „Hallgatlak" alatt, a beállításokból kikerültek',v80:'Gemini hang: modellválasztás a Google listájából, működő modellre váltás',v81:'Egészség-ellenőrzés: a háttérkulcsot a Workeren át ellenőrzi',v82:'Gemini-hiba beszélgetés közben: pásztázó sáv, háttér-újrapróbálás, a tanár elnézést kér',v83:'Minden Gemini-hibánál egységes kezelés: sáv, újrapróbálás, gombok',v84:'Piper hang: a darabok egy hangfájllá fűzve, dadogás nélkül',v85:'Felolvasás rövid egységekben, hogy a Spotify csak halkuljon',v86:'Piper és Gemini hang Web Audióval, a háttérzene nem áll le; állítható hangerő',v87:'Új témakör: Sport (49 kártya); három kártya átnevezve',v88:'A magyar hang a rövidítéseket teljes alakban mondja; az angol a sy-t is feloldja',v89:'Hangok készítése: automata plafon a telefon adataiból, lefagyás előtti visszaváltás',
+  var CH={v153:'Tanult csak Könnyű szinttől; csillagozás kivéve; Újra új szavak összekeverve; fix időközök: Nehéz 1, Jó 2, Könnyű 5, 15, 30 nap.',v152:'Gyakorlási pontok: minden szónak 0–10 pontja van (100% = begyakorolt), napi legfeljebb +2/−2 változással; minden gyakorlás végén összegző ablak; Diktálás: hiba után hibátlan újrabeírással nincs büntetés, napi 5 vagy 10 betű segítség; Beállítások: Gyakorlási állapot lista (összes / érintett szavak). A Memóriajáték nem ad pontot.',v151:'Témakörök: a kártya háttere halványan kitöltődik aszerint, hány szót jelöltél Könnyűre (vagy 15/30 napra), a szám pedig „könnyű / összes” (pl. 12/57). A korábbi értékeléseknél becsli, mostantól pontosan számol.',v150:'Teljes ellenőrzés: a Karmester naponta egyszer (wifin) és új verzió után ellenőrzi a hangokat (tár és telefon, sérült fájlokat is), a képeket és a szófordítást, és javítja a hiányt. Mobilneten csak kérdezve tölt. Kézzel: Karmester napló, Teljes ellenőrzés most.',v149:'A példamondat és a szó közötti szófordítás sávja újra az eredeti világos hátterű (egy ütköző stílus tette szürkévé és szűkítette). Ha egy Piper hang nincs a telefonon, kiírja, miért szól a telefon hangja.',v148:'Egyetlen hangbeállítás: a „Hang beállítása” menü férfi/női választása dönt a beszélgetőpartnerről, a tanárról és a kifejezés-felolvasóról (a többi helyen ez eltűnt). A Karmester most a Beszélgetés angol kérdésmondatainak hangját is ellenőrzi és pótolja. A hibák piros aláhúzással vannak jelölve (nem karikával); a lenti szóra koppintva szaggatottra vált az aláhúzás, gyorsan kétszer koppintva a szó „rosszul olvasott, nem hiba” lesz (a naplóba is). Sor alapú hibajelölés: a Gemini a sorokat jelöli meg, a szavak pontos helyét az app számolja ki a tintából, így a piros dobozok a szavakon vannak. A szószámot az app maga számolja. Írásnapló: a Papírra írás és a Munkafüzet-ellenőrzés után a bevitt szöveg, a javított változat, a pontok és a hibák automatikusan mentődnek (kép nélkül), másolható és letölthető, és a profilmentéssel a felhőbe is kerül.',v147:'Munkafüzet-ellenőrzés: a feladat és a válaszok egy lapon vannak, egyben olvassa be (magyar vagy angol feladat, több kérdés, több A4 lap), kérdésenkénti értékeléssel',v146:'Új: Munkafüzet-ellenőrzés a Papírra írásnál (géppel írt feladat + papírra írt válasz, vizsgaszerű értékelés); a képeket a telefon a szövegre vágja feltöltés előtt, így kevesebb adat megy a Geminihez',v145:'Papírra írás: nemcsak kézírást, hanem a képen látható nyomtatott angol szöveget is kiolvassa és ellenőrzi',v144:'Papírra írás: a feltöltés és a kiolvasás állapota (másodpercszámlálóval) a gombok alatt látszik, a kiválasztott kép azonnal megjelenik',v143:'Papírra írás: a hibák a fotón jelennek meg (piros keret a hibás szón, szaggatott a bizonytalan olvasaton, koppintásra javítás és magyarázat); egyetlen Gemini-hívás',v142:'Új: Papírra írás (fotó a papírról, Gemini kiolvassa és javítja); Főoldal gombok mindenhol pirosak; Szabad beszélgetésnél Főoldal; esedékesnél mindig a legrégebbi jön; kép nélküli kártyán jelzés; slate és tidal trükk',v141:'Epidemic: új memóriatrükk az epicentrummal',v140:'Szavak fordítása: kötőjeles, kiemelt szavak (energy-saving, life-expectancy stb.) is illeszkednek a mondathoz',v139:'Szavak fordítása: a ragos alak (pl. epidemics) is illeszkedik a mondathoz, nem jön a „nem illeszthető össze” üzenet',v138:'Képváltás, Új kép, Új ötlet: a kártya a hátoldalán marad, nem fordul vissza; a trükk-szövegek is frissülnek',v137:'Hiányzó hangok: az Elkészítés gomb nem marad hang nélkül, ha éppen dolgozik valami, kiírja és megvárja',v136:'Új témakörök: Szabadidő és kultúra, Vásárlás, Média (117 új kártya), 7 szövegjavítás',v69:'Hangok a privát tárból, a Worker közvetítésével',v70:'Gemini automatikus modellváltás, mikrofon-segítség, Karmester Gemini napló',v71:'Verzió-követő, GitHub kulcs háttérben (admin), „minden szó" a Hallgatásban, mai haladás törlése',v72:'Hallgatás: alapból a letöltött Piper hang',v73:'Gemini: modelllista automatikus lekérése, rossz modellek kihagyása, hibakód kiírása',v74:'Gemini admin hozzáférés: állapotsor, közös kulcs azonosítója, Worker CORS javítás',v75:'Mikrofon: csendes felvétel; a hang csak küldéskor vagy hosszabb csend után megy a Geminihez',v76:'Gemini állapotsor: utolsó sikeres hívás ideje, használt modell',v77:'Beszélgetés: adaptív szövegdoboz, az oldallal együtt növő beszélgetés',v78:'Hangos beszélgetés: a szövegdoboz beküldés után kiürül',v79:'Hangparancsok a „Hallgatlak" alatt, a beállításokból kikerültek',v80:'Gemini hang: modellválasztás a Google listájából, működő modellre váltás',v81:'Egészség-ellenőrzés: a háttérkulcsot a Workeren át ellenőrzi',v82:'Gemini-hiba beszélgetés közben: pásztázó sáv, háttér-újrapróbálás, a tanár elnézést kér',v83:'Minden Gemini-hibánál egységes kezelés: sáv, újrapróbálás, gombok',v84:'Piper hang: a darabok egy hangfájllá fűzve, dadogás nélkül',v85:'Felolvasás rövid egységekben, hogy a Spotify csak halkuljon',v86:'Piper és Gemini hang Web Audióval, a háttérzene nem áll le; állítható hangerő',v87:'Új témakör: Sport (49 kártya); három kártya átnevezve',v88:'A magyar hang a rövidítéseket teljes alakban mondja; az angol a sy-t is feloldja',v89:'Hangok készítése: automata plafon a telefon adataiból, lefagyás előtti visszaváltás',
     v93:'Példamondat-fordítások: készítés, csomag fel- és letöltése, Excel be/ki; szavak koppintása a mondatban',v94:'Fordítás automatikus indítása és ütemezése',v95:'Profil-szerver alapcím beállítása',v96:'Kikerült kártyák maradék adatainak takarítása',v97:'Sport témakör: memóriatrükkök és ábrák mind a 49 kártyához',
     v105:'Gyakorlás: hibás szavak újragyakorlása, játékonkénti rekordok, „Új rekord!" jutalom csak rekordnál',v108:'Képek: próbakép-rács és jóváhagyás (3 kép), stílus-megjegyzés',v109:'Képek: a keretre vonatkozó hibaüzenet magyarázata',v110:'Képek: kézi import a Gemini-alkalmazásból (promptok letöltése, fájlok párosítása)',v111:'Képek: kisebb javítás',v112:'Képek: Cloudflare Worker alapú generálás (Worker cím és kulcs)',
     v113:'Jobbra húzás a kártya elején „Jó" értékelés; Gemini képgenerálás törölve',v114:'Képek: Worker cím és kulcs Mentés/Törlés, Kapcsolat próbája',v115:'Képgenerálás jog adminoknak (admin oldali kapcsoló)',v116:'Előző kép visszaállítása (30 nap)',v117:'Új ötlet gomb: új memóriatrükk, leírás és kép; admin kapcsoló',v118:'Régi kép és szöveg 100 napig megmarad; „Frissült" felirat a felhasználóknál',v119:'Képek megjelenítése galéria: 25/50/100/összes, szűrés, keresés',v120:'Változattörténet kártyánként: Vissza és Következő gomb (legfeljebb 10 változat)',v121:'Keret-jelző UTC éjfélhez igazítva, magyar idejű kiírás',v122:'Késő Cloudflare-nullázás magyarázata a hibaüzenetben',v123:'Eredeti Cloudflare-üzenet elöl, Képgenerálás próbája gomb, pontosabb kvótafelismerés',v124:'Verzió-követő: a Claude változási pontjai tömören, törölhetetlenül a táblában',v135:'Verzió-követő: a Claude változási pontjai minden új verziónál megjelennek (korábban a v130 felett nem látszottak); Worker v20 sor',v134:'Új Excel (8): mind az 59 egyéni jegyzet beépítve a kártyák magyarázatába („A jegyzeted:”), elírások javítva',v133:'Nincs saját képlimit: a Cloudflare dönt; hibánál a Worker a második fiókkal próbál, minden hibát és a második fiók használatát a Karmester naplózza',v132:'Napi képlimit alapból 30 (a Cloudflare 10 000 egység kitart a kézi Új kép/Új ötlet számára is), becsült fogyasztás kiírva',v131:'Új kép/Új ötlet mindig megpróbálja a generálást (a második fiók is), nem blokkol a keret-jelzővel; a jelző 1 óra múlva lejár; részletes hibaüzenet fiókonként',v130:'Új kép és Új ötlet a háttérben fut (kártyánként, a tanulás közben), mindig jelez; a felhős mentés emlékeztető csak 3 nap után és csak tényleges változásnál',v129:'Karmester mindig pótolja a szófordítás-hiányt (20 percenként, kikapcsolás nélkül); felhasználónál hiányzó kártyánál újra letölti a táblázatot',v128:'Szófordítás automatikusan: minden hiányzó vagy hibás kártya, folyamatosan, ellenőrzés-jelzéssel',v127:'Admin: hiányzó szófordításnál gomb a kártyán, ami elkészíti és feltölti',v126:'Képprompt: a szereplők európaiak és jobbkezesek',v125:'Jobb képprompt: a szereplő fizikai cselekvése, a hangutánzó tárgy kölcsönhatása; szigorúbb memóriatrükk-szabályok, önellenőrzés és újrapróbálás'},
@@ -7162,7 +7152,7 @@ document.addEventListener('click',function(e){var b=e.target.closest&&e.target.c
   imxLoad().then(function(){stat();setTimeout(function(){imxFetch(false).then(function(){stat();}).catch(function(){});mtFetch(false).catch(function(){});},6000);});
 })();
 
-var APPV='v152';
+var APPV='v153';
 var PFRA='ABCDEFGHJKLMNPQRSTUVWXYZ23456789';
 function pfRecGen(){var u=crypto.getRandomValues(new Uint8Array(16)),k='';for(var i=0;i<16;i++)k+=PFRA[u[i]&31];return k;}
 function pfRecFmt(k){return String(k).replace(/(.{4})(?=.)/g,'$1-');}
@@ -7170,7 +7160,7 @@ function pfRecNorm(k){return String(k||'').toUpperCase().replace(/[^A-Z0-9]/g,''
 async function pfRecD(fid,key){var base=await crypto.subtle.importKey('raw',pfEnc(pfRecNorm(key)),'PBKDF2',false,['deriveBits']);
   var u=new Uint8Array(await crypto.subtle.deriveBits({name:'PBKDF2',salt:pfEnc('szk3rec|'+fid),iterations:100000,hash:'SHA-256'},base,512));
   return {kek:await crypto.subtle.importKey('raw',u.slice(0,32),'AES-GCM',false,['encrypt','decrypt']),rcode:pfHex(u.slice(32,64))};}
-function pfStats(){var dn=0,r=0,a=0;try{DATA.forEach(function(d,i){var c=SI(i);if(c.ivl>=1)dn++;});Object.keys(st).forEach(function(k){var c=st[k];if(c){r+=c.reps||0;if((c.t||0)>a)a=c.t||0;}});var le='';try{var kl=klogGet().filter(function(x){return x.k==='hiba'||/hiba|leállt/.test(x.m);}).pop();if(kl)le=new Date(kl.t).toLocaleDateString('hu-HU')+' '+kl.m;}catch(e){}return {c:DATA.length,l:dn,r:r,s:streak(),d:newDone(),a:a,v:APPV,e:le.slice(0,150)};}catch(e){return {c:0,l:0,r:0,s:0,d:0,a:0,v:APPV,e:''};}}
+function pfStats(){var dn=0,r=0,a=0;try{DATA.forEach(function(d,i){if(easyOf(SI(i)))dn++;});Object.keys(st).forEach(function(k){var c=st[k];if(c){r+=c.reps||0;if((c.t||0)>a)a=c.t||0;}});var le='';try{var kl=klogGet().filter(function(x){return x.k==='hiba'||/hiba|leállt/.test(x.m);}).pop();if(kl)le=new Date(kl.t).toLocaleDateString('hu-HU')+' '+kl.m;}catch(e){}return {c:DATA.length,l:dn,r:r,s:streak(),d:newDone(),a:a,v:APPV,e:le.slice(0,150)};}catch(e){return {c:0,l:0,r:0,s:0,d:0,a:0,v:APPV,e:''};}}
 function pfShowKey(key,title,cb){var o=document.createElement('div');o.className='rw';o.id='pfkey';
   o.innerHTML='<div class="rwbox" role="dialog" aria-modal="true"><h2></h2><p></p><p class="big" style="font-family:monospace;letter-spacing:1px;word-break:break-all;user-select:all"></p><p class="msg"></p></div>';
   o.querySelector('h2').textContent=title;o.querySelectorAll('p')[0].textContent='Ez a helyreállító kulcsod. Ha elfelejted a jelszavad, ezzel kapod vissza a felhős adatodat. Készíts róla képernyőképet, vagy másold ki, és tedd biztos helyre. Elküldtük e-mailben is, ha megadtál címet.';
