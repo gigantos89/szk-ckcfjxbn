@@ -141,4 +141,6 @@ $('ns').onclick=async function(){try{var to=$('nto').value,t=$('nt').value,x=$('
     for(var i=0;i<tg.length;i++){if(i>0)await new Promise(function(r){setTimeout(r,500);});try{await call('/admin/mail',{to:tg[i].email,subject:'Szókártya: '+t,body:'Szia '+tg[i].n+'!\n\n'+x+'\n\nEzt az üzenetet az appban is megkapod induláskor.'});sent++;}catch(e){}}}
   $('nt').value='';$('nx').value='';msg('Közzétéve az appban.'+($('nmail').checked?' E-mail elküldve: '+sent+'/'+tot+'.'+(function(){var n=LIST.filter(function(p){return (!to||p.fid===to)&&!(p.email&&p.email.indexOf('@')>0);}).length;return n?' ('+n+' profilhoz nem olvasható vagy nincs e-mail cím: privát kulcs beillesztve? az app a következő szinkronnál feltölti.)':'';})():''));news();}catch(e){msg(e.message,1);}};
 })();
+
+try{var _p=localStorage.getItem('szokartya-apriv'),_t=localStorage.getItem('szokartya-atok');if(_t&&$('tok')&&!$('tok').value)$('tok').value=_t;if(_p&&$('priv')&&!$('priv').value){$('priv').value=_p;if(typeof loadPriv==='function')loadPriv();}}catch(e){}
 </script></body></html>
