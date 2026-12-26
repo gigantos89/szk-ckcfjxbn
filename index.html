@@ -106,7 +106,9 @@ h1{font-size:1.2rem;margin:0}
 .rwbox .reset{margin-top:12px;font-size:1rem;padding:10px 18px}
 .xprev{background:var(--card);color:var(--fg);border-radius:8px;padding:10px 12px}
 .xprev p{margin:0 0 8px}
-.modebar{display:flex;align-items:center;gap:10px}
+.modebar{display:flex;align-items:center;gap:10px;margin-top:44px;padding-top:14px;border-top:1px solid var(--line,#8884)}
+.qbtns:has(>#qHome),.qbtns:has(>#lHome),.qbtns:has(>#pmHome),.qbtns:has(>#fHome2),.qbtns:has(>#wHome2){margin-top:44px;padding-top:14px;border-top:1px solid var(--line,#8884)}
+#backBtn{margin-top:40px}
 .modebar b{font-size:.95rem}
 .modebar #homeBtn{background:var(--red);color:#fff;border:0;font-weight:700;font-size:.95rem;padding:10px 16px;border-radius:9px;box-shadow:0 2px 6px rgba(0,0,0,.25);flex:none}.modebar #homeBtn:active{transform:scale(.97)}
 #qHome,#lHome,#pmHome,#fBack,#backBtn,#homeBtn,#fHome2,#wHome2{background:var(--red);color:#fff;border:0;font-weight:700;font-size:.95rem;padding:10px 16px;border-radius:9px;box-shadow:0 2px 6px rgba(0,0,0,.25);flex:none;cursor:pointer}#qHome:active,#lHome:active,#pmHome:active,#fBack:active,#backBtn:active{transform:scale(.97)}
@@ -293,7 +295,7 @@ body:has(.rw) #kBars{display:none!important}
     <p>Ez az egyetlen hely, ahol a hang nemét állítod: ez a beszélgetőpartnered, a tanárod és a kifejezések felolvasója is. A tanár úr férfi hangon szól angolul (brit) és magyarul is, a tanárnő női hangon.</p>
     <div class="vrow"><select id="tcSel" aria-label="Tanár"><option value="m">Hang: férfi (tanár úr)</option><option value="f">Hang: női (tanárnő)</option></select><button class="reset" id="tcTest" type="button">Próba</button></div>
     <p class="msg" id="tcMsg" role="status"></p>
-    <div class="vrow"><select id="gnSel" aria-label="Hang erőssége"><option value="1">Hangerő a telefon hangjához képest: 100%</option><option value="1.25">Hangerő a telefon hangjához képest: 125%</option><option value="1.5">Hangerő a telefon hangjához képest: 150%</option><option value="1.75">Hangerő a telefon hangjához képest: 175%</option><option value="2">Hangerő a telefon hangjához képest: 200%</option></select><button class="reset" id="gnTest" type="button">Próba</button></div>
+    <div class="vrow"><select id="gnSel" aria-label="Hang erőssége"><option value="1">Hangerő a telefon hangjához képest: 100%</option><option value="1.25">Hangerő a telefon hangjához képest: 125%</option><option value="1.5">Hangerő a telefon hangjához képest: 150%</option><option value="1.75">Hangerő a telefon hangjához képest: 175%</option><option value="2">Hangerő a telefon hangjához képest: 200%</option><option value="2.5">Hangerő a telefon hangjához képest: 250%</option><option value="3">Hangerő a telefon hangjához képest: 300%</option></select><button class="reset" id="gnTest" type="button">Próba</button></div>
     <div class="vrow"><select id="rateSel" aria-label="Sebesség"><option value="0.9">Sebesség: normál</option><option value="0.7">Sebesség: lassú</option></select></div>
     <div class="vrow"><select id="autoSel" aria-label="Mikor olvasson fel"><option value="0">Csak gombnyomásra</option><option value="1">Magától, amikor megfordul a kártya</option></select></div>
     <div class="vrow"><select id="huCSel" aria-label="Magyar kifejezés felolvasása"><option value="b">Magyar kifejezés a tanulásnál: gombnyomásra szól</option><option value="a">Magyar kifejezés a tanulásnál: magától felolvassa</option><option value="0">Magyar kifejezés a tanulásnál: nem szól</option></select></div>
@@ -393,24 +395,20 @@ body:has(.rw) #kBars{display:none!important}
   <details class="backup" id="gpBox"><summary>Gyakorlási állapot (szavak)</summary><div id="gpBody"></div></details>
   <details class="backup" id="statBox"><summary>Statisztika (heti)</summary><div class="stsum" id="statBody"></div></details>
 
-  <details class="backup"><summary>Biztonsági mentés (nem kötelező)</summary>
-    <p>A haladásod és a beállításaid (a Google-kulcs kivételével) a telefonon magától mentődnek. Biztonsági másolathoz vagy másik böngészőbe, címre való átvitelhez használd ezeket. A fájl a Letöltések mappába kerül. Vasárnap este 8 után belépéskor emlékeztetőt kapsz.</p>
-    <div class="brow"><button class="reset" id="bFile" type="button">Mentés fájlba (letöltés)</button><button class="reset" id="bFileBtn" type="button">Visszatöltés fájlból</button><input type="file" id="bFileIn" accept=".txt,text/plain" hidden></div>
-    <div class="brow"><button class="reset" id="bSave" type="button">Haladás és beállítások mentése</button><button class="reset" id="bLoad" type="button">Visszatöltés</button></div>
-    <textarea id="code" rows="3" spellcheck="false" placeholder="Ide kerül a mentési kód. Visszatöltéshez illeszd be ide, majd nyomd meg a Visszatöltés gombot."></textarea>
-    <p class="msg" id="msg" role="status"></p>
-  </details>
   <details class="backup" id="pfBox"><summary>Profil és felhős mentés</summary>
-    <p class="msg">A haladásod, a megtanult szavaid és a beállításaid titkosítva (a jelszavaddal) mentődnek a felhőbe. A mentéshez nem kell GitHub kulcs. A Google és a GitHub kulcs soha nem kerül bele. Regisztrációkor e-mailben kapsz egy helyreállító kulcsot: ha elfelejted a jelszavad, ezzel visszakapod az adatodat. A kulcs és a jelszó nélkül az adat senkinek sem nyitható meg. Az adminisztrátor a neved és az összesített haladásod (hány szót tanultál, mikor voltál aktív) látja, a tartalmat nem.</p>
+    <p class="msg">A haladásod, a megtanult szavaid és a beállításaid titkosítva (a helyreállító kulcsoddal) mentődnek a felhőbe. Jelszó nincs: belépéshez a profil neve, az e-mail címed és a regisztrációkor kapott helyreállító kulcs kell. A Google és a GitHub kulcs soha nem kerül bele. A kulcs nélkül az adat senkinek sem nyitható meg. Az adminisztrátor a neved és az összesített haladásod (hány szót tanultál, mikor voltál aktív) látja, a tartalmat nem.</p>
     <p class="msg" id="pfSt" role="status"></p>
     <p class="msg" id="pfRole" role="status"></p>
     <p class="msg" id="micSt" role="status"></p>
     <div class="vrow"><button class="reset" id="micAsk" type="button">Mikrofon engedélyezése</button><button class="reset" id="micTestB" type="button">Mikrofon próba</button></div>
     <div class="vrow"><button class="reset" id="pfNew" type="button">Új profil</button><button class="reset" id="pfJoin" type="button">Meglévő profil betöltése</button></div>
     <div class="vrow"><button class="reset" id="pfShare" type="button" hidden>Mai link ismerősnek</button></div>
-    <div class="vrow"><button class="reset" id="pfMove" type="button">📲 Új telefon: mentés és levél</button><button class="reset" id="pfRecv" type="button">🔑 Visszaállítás helyreállító kulccsal</button></div>
+    <div class="vrow"><button class="reset" id="pfMove" type="button">📲 Új telefon: mentés és levél</button></div>
     <div class="vrow"><button class="reset" id="pfNow" type="button">Szinkron most</button><button class="reset" id="pfSw" type="button">Profil váltása (ezen a telefonon)</button></div>
-    <div class="vrow"><button class="reset" id="pfPwd" type="button">Jelszó módosítása</button><button class="reset" id="pfRec" type="button">Új helyreállító kulcs</button><button class="reset" id="pfDel" type="button">Profil törlése a felhőből</button></div>
+    <div class="vrow"><button class="reset" id="pfRec" type="button">Új helyreállító kulcs</button><button class="reset" id="pfDel" type="button">Profil törlése a felhőből</button></div>
+    <p class="msg"><b>Biztonsági mentés fájlba</b> (nem kötelező): a haladásod és a beállításaid (a Google-kulcs kivételével) egy fájlba kerülnek a Letöltések mappába. Csak kézzel készül, emlékeztető nincs.</p>
+    <div class="vrow"><button class="reset" id="bFile" type="button">Mentés fájlba (letöltés)</button></div>
+    <p class="msg" id="bMsg" role="status"></p>
     <div class="vrow"><button class="reset" id="pfWipe" type="button">Minden adat törlése a telefonról</button></div>
     <div class="vrow"><button class="reset" id="pfMsg" type="button">Üzenet a fejlesztőnek</button></div>
   </details>
@@ -4514,8 +4512,10 @@ function enNeed(t){var vid=enVid();if(!vid)return null;if(!ENMAP)enBuild();var m
 /* --- lejátszás Web Audióval: a Chrome nem kér hangfókuszt, így a háttérzene (Spotify) tovább szól --- */
 var BGK='szokartya-bgm',VGK='szokartya-vgn',WAC=null;
 function bgOn(){return lsGet(BGK)!=='0'&&!!(window.AudioContext||window.webkitAudioContext);}
-function vGain(){var g=parseFloat(lsGet(VGK));g=g>=1&&g<=3?Math.min(g,2):1.5;return Math.pow(g,1.661);}
-function vPct(){var g=parseFloat(lsGet(VGK));return g>=1&&g<=3?Math.min(g,2):1.5;}
+function vGain(){var g=parseFloat(lsGet(VGK));g=g>=1&&g<=3?Math.min(g,3):1.5;return Math.pow(g,1.661);}
+function vPct(){var g=parseFloat(lsGet(VGK));return g>=1&&g<=3?Math.min(g,3):1.5;}
+function vBoost(a){try{if(vGain()<=1.01)return a;var c=waCtx();if(c.state==='suspended')c.resume();if(c.state!=='running')return a;var n=c.createMediaElementSource(a);n.connect(c._g);window.__lp='wa';}catch(e){}return a;}
+document.addEventListener('pointerdown',function(){try{if(WAC&&WAC.state==='suspended')WAC.resume();}catch(e){}},true);
 function waCtx(){if(WAC)return WAC;var AC=window.AudioContext||window.webkitAudioContext;WAC=new AC();var gn=WAC.createGain();gn.gain.value=vGain();var cp=WAC.createDynamicsCompressor();cp.threshold.value=-3;cp.knee.value=0;cp.ratio.value=20;cp.attack.value=0.003;cp.release.value=0.1;gn.connect(cp);cp.connect(WAC.destination);WAC._g=gn;return WAC;}
 function wavPcm(buf){try{var dv=new DataView(buf),off=12,tag=1,sr=22050,ch=1,bits=16,dOff=-1,dLen=0;
   if(buf.byteLength<44||dv.getUint32(0,false)!==0x52494646)return null;
@@ -4544,12 +4544,12 @@ function waSeq(bufs,rate,tk){var ac;try{ac=waCtx();}catch(e){return Promise.reso
       window.__ga={onended:null,pause:function(){srcs.forEach(function(s){try{s.stop();}catch(e){}});}};window.__gr=done;});});}
 function enSeq(bufs,rate,tk){var rt=rate>0?rate:vrate;if(!bgOn())return audioSeq(bufs,rt,tk);return waSeq(bufs,rt,tk).then(function(r){return r===null?audioSeq(bufs,rt,tk):r;});}
 function audioSeq(bufs,rt,tk){window.__lp='audio';
-  var A=bufs.map(function(b){var u=URL.createObjectURL(new Blob([b],{type:'audio/wav'})),a=new Audio(u);a.preload='auto';try{a.defaultPlaybackRate=rt;a.playbackRate=rt;}catch(e){}a._u=u;return a;});
+  var A=bufs.map(function(b){var u=URL.createObjectURL(new Blob([b],{type:'audio/wav'})),a=new Audio(u);a.preload='auto';vBoost(a);try{a.defaultPlaybackRate=rt;a.playbackRate=rt;}catch(e){}a._u=u;return a;});
   var p=Promise.resolve(true);
   A.forEach(function(a){p=p.then(function(ok){if(!ok)return false;if(tk!==PPT)return true;return new Promise(function(res){
     function done(x){window.__gr=null;res(x);}window.__ga=a;window.__gr=res;a.onended=function(){done(true);};a.onerror=function(){done(false);};a.play().catch(function(){done(false);});});});});
   return p.then(function(x){A.forEach(function(a){try{URL.revokeObjectURL(a._u);}catch(e){}});return x;});}
-function enBuf(buf,rate){return new Promise(function(res){var u=URL.createObjectURL(new Blob([buf],{type:'audio/wav'})),a=new Audio(u),rt=rate>0?rate:vrate;try{a.defaultPlaybackRate=rt;a.playbackRate=rt;}catch(e){}
+function enBuf(buf,rate){return new Promise(function(res){var u=URL.createObjectURL(new Blob([buf],{type:'audio/wav'})),a=new Audio(u),rt=rate>0?rate:vrate;vBoost(a);try{a.defaultPlaybackRate=rt;a.playbackRate=rt;}catch(e){}
   function done(x){try{URL.revokeObjectURL(u);}catch(e){}window.__gr=null;res(x);}window.__ga=a;window.__gr=res;a.onended=function(){done(true);};a.onerror=function(){done(false);};a.play().catch(function(){done(false);});});}
 function enPlay(t,rate){var q=enNeed(t);if(!q)return Promise.resolve(false);gtStop();var tk=PPT;
   return Promise.all(q.need.map(function(c){return gtGetC('pp|'+q.vid+'|'+c);})).then(function(b){if(b.some(function(x){return !x;}))return false;
@@ -4665,7 +4665,7 @@ function ppSayAll(text,rate,alive){var cs=cvChunks(text),t0=PPT,v0=ppVoice();win
 function ppSeq(cs,rate,alive){var p=Promise.resolve(true);cs.forEach(function(c){p=p.then(function(ok){if(!ok)return false;if(alive&&!alive())return true;return ppPlay(c,rate);});});return p;}
 function ppPlay(text,rate){var t=PPT,v=ppVoice();window.ppErr=null;
   return ppGen(text,v).then(function(buf){if(t!==PPT)return true;return new Promise(function(res){
-    var u=URL.createObjectURL(new Blob([buf],{type:'audio/wav'})),a=new Audio(u),r=rate>0?rate:1;
+    var u=URL.createObjectURL(new Blob([buf],{type:'audio/wav'})),a=new Audio(u),r=rate>0?rate:1;vBoost(a);
     try{a.defaultPlaybackRate=r;a.playbackRate=r;}catch(e){}
     function done(x){try{URL.revokeObjectURL(u);}catch(e){}window.__gr=null;res(x);}
     window.__ga=a;window.__gr=res;
@@ -4718,7 +4718,7 @@ function gtSoft(b){try{var dv=new DataView(b);if(b.byteLength<200||dv.getUint32(
   return o;}catch(e){return b;}}
 function gtPlay(text,voice){var k=voice+'|'+text;window.gtErr=null;
   return gtGetC(k).then(function(c){return c||gtFetch(text,voice).then(function(b){gtPutC(k,b);return b;});}).then(function(buf){buf=gtSoft(buf);var tkg=PPT;if(bgOn()){return enSeq([buf],1,tkg);}return new Promise(function(res){
-    var a=new Audio(URL.createObjectURL(new Blob([buf],{type:'audio/wav'})));window.__ga=a;window.__gr=res;
+    var a=new Audio(URL.createObjectURL(new Blob([buf],{type:'audio/wav'})));vBoost(a);window.__ga=a;window.__gr=res;
     a.onended=function(){window.__gr=null;res(true);};a.onerror=function(){window.__gr=null;window.gtErr={};res(false);};a.play().catch(function(){window.__gr=null;window.gtErr={};res(false);});});}).catch(function(e){window.gtErr=e||{};return false;});}
 function gtStop(){PPT++;try{if(window.__ga){window.__ga.onended=null;window.__ga.pause();window.__ga=null;}var r=window.__gr;window.__gr=null;if(r)r(true);}catch(e){}}
 function enVoiceFor(acc,g){try{var all=speechSynthesis.getVoices()||[],rx=acc==='gb'?/^en[-_]GB/i:/^en[-_]US/i;var c=all.filter(function(v){return rx.test(v.lang);});if(!c.length)return curVoice;
@@ -5365,12 +5365,12 @@ function wlOpen(){var a=wlGet();if(document.getElementById('wlov'))return;var o=
 function renderWB(){
   var v=document.getElementById('wview');if(!v)return;
   function sect(t,k,multi){return '<div class="wbs"><b>'+t+'</b><div class="qbtns"><button type="button" class="hb" data-wc="'+k+'"><span style="text-align:center">📷 Fotó</span></button><button type="button" class="hb" data-wp="'+k+'"><span style="text-align:center">🖼 Kép választása</span></button></div><input type="file" id="wc_'+k+'" accept="image/*" capture="environment" hidden><input type="file" id="wp_'+k+'" accept="image/*" multiple hidden><div class="wthumbs" id="wth_'+k+'"></div></div>';}
-  v.innerHTML='<div class="qc"><div class="qh" style="background:#b5651d"><span>✍ Munkafüzet-ellenőrzés</span><button type="button" class="reset" id="wBack" style="margin:0">‹ Főoldal</button></div><div class="qb">'+
+  v.innerHTML='<div class="qc"><div class="qh" style="background:#b5651d"><span>✍ Munkafüzet-ellenőrzés</span></div><div class="qb">'+
    '<p class="hint">Vizsgaszerű ellenőrzés. Fotózd le a lapot úgy, ahogy van: a feladat (magyar vagy angol, géppel írt) és a papírra írt válaszaid egy lapon vannak. Több kérdés és több válasz, valamint több A4 lap is lehet, sorrendben. A Gemini egyben olvassa be, és kérdésenként és összességében értékel. A képeket a telefon előbb a szövegre vágja.</p>'+ppCropBox('wCrop')+
    sect('A munkafüzet lapjai (legfeljebb 6 A4 lap, sorrendben)','ans')+
    '<div class="qbtns" style="margin-top:10px"><button type="button" class="hb main" id="wGo"><span style="text-align:center">Ellenőrzés</span></button></div><p class="hint" id="wMsg" style="font-weight:600"></p><div id="wRes"></div><div class="qbtns"><button type="button" class="reset" id="wHome2">‹ Főoldal</button></div></div></div>';
   var msg=document.getElementById('wMsg'),go=document.getElementById('wGo');
-  ppCropBind('wCrop');document.getElementById('wBack').addEventListener('click',function(){showView('home');});document.getElementById('wHome2').addEventListener('click',function(){showView('home');});
+  ppCropBind('wCrop');document.getElementById('wHome2').addEventListener('click',function(){showView('home');});
   ['ans'].forEach(function(k){wbThumbs(k);var lim=6;
     v.querySelector('[data-wc="'+k+'"]').addEventListener('click',function(){document.getElementById('wc_'+k).click();});
     v.querySelector('[data-wp="'+k+'"]').addEventListener('click',function(){document.getElementById('wp_'+k).click();});
@@ -5414,7 +5414,7 @@ function buildHome(){
   var na=newAllow(),un=0;DATA.forEach(function(d,i){if(!SI(i).seen)un++;});
   var nn=Math.min(na,un);
   function b(m,col,t,sub,n,cls,ez){var pg=ez!=null&&n>0;return '<div class="hr"><button type="button" class="hb'+(cls||'')+(pg?' pg':'')+'" data-m="'+m+'"'+(pg?' style="--cc:'+col+';--p:'+Math.round(100*ez/n)+'%"':'')+'><i style="background:'+col+'"></i><span>'+t+'</span><em>'+(pg?ez+'/'+n:n)+'</em></button>'+(m.indexOf('cat:')===0?'<label class="pk"><input type="checkbox" data-k="'+m.slice(4)+'" aria-label="Kijelölés"'+(PICK.indexOf(m.slice(4))>=0?' checked':'')+'></label>':'')+'</div>';}
-  var o=wkCard()+b('learn','var(--fg)','Tanulás','Esedékes ismétlések és mai új szavak',du+' + '+(nn===Infinity?un:nn),' main');
+  var o=VIEW==='listen'?'':wkCard()+b('learn','var(--fg)','Tanulás','Esedékes ismétlések és mai új szavak',du+' + '+(nn===Infinity?un:nn),' main');
   o+=ah('t','Témakörök',Object.keys(cnt).length+' db');o+='<p class="hint">Koppints egy témakörre, vagy jelölj ki többet a négyzettel, és indítsd el őket együtt. Ugyanúgy tanulás, mint a Tanulás gomb (Újra, Nehéz, Jó, Könnyű, 15 nap, 30 nap), csak a választott témakör szavaival, véletlen sorrendben.</p><button type="button" class="hb main" id="goPick" '+(PICK.length?'':'hidden ')+'><span>Kijelölt témakörök indítása<small>Véletlen sorrend</small></span><em>'+DATA.filter(function(d){return PICK.indexOf(d.cat)>=0;}).length+'</em></button>';
   Object.keys(CATS).forEach(function(k){if(cnt[k])o+=b('cat:'+k,CATS[k].c,esc(CATS[k].n),'',cnt[k],'',EZ[k]||0);});
   o+=ae()+ah('q','Beszélgetés',Object.keys(QT).length+' db');o+='<p class="hint">Szóbeli témakártyák: kérdések magyar magyarázattal és szósegítővel.</p>'+Object.keys(QT).map(function(k){return '<div class="hr"><button type="button" class="hb" data-q="'+k+'"><i style="background:'+QT[k].c+'"></i><span>'+esc(QT[k].n)+'<small>'+esc(QT[k].hu)+'</small></span><em>'+QT[k].items.length+'</em></button></div>';}).join('');
@@ -5439,9 +5439,9 @@ function buildHome(){
 }
 function showView(v){
   var pv=VIEW;VIEW=v;if(v==='home'&&pv!=='home'){HOMEOPEN=HOMEKEEP;HOMEKEEP=null;}if(pv!==v){try{var sw0=document.getElementById('setWrap');if(sw0)Array.prototype.forEach.call(sw0.querySelectorAll('details.backup'),function(d){d.open=false;});}catch(e){}}if(pv==='free'&&v!=='free'&&window.fStopAll)window.fStopAll();
-  document.getElementById('home').hidden=v!=='home';document.getElementById('study').hidden=v!=='study';document.getElementById('qview').hidden=v!=='q';document.getElementById('lview').hidden=v!=='listen';document.getElementById('pview').hidden=v!=='pair';if(pv==='pair'&&v!=='pair'){try{pmStop();PM.st='set';}catch(e){}}document.getElementById('fview').hidden=v!=='free';document.getElementById('wview').hidden=v!=='wb';if(v!=='listen'&&typeof L!=='undefined'&&L.on)lsStop();
+  document.getElementById('home').hidden=!(v==='home'||v==='listen');document.getElementById('study').hidden=v!=='study';document.getElementById('qview').hidden=v!=='q';document.getElementById('lview').hidden=v!=='listen';document.getElementById('pview').hidden=v!=='pair';if(pv==='pair'&&v!=='pair'){try{pmStop();PM.st='set';}catch(e){}}document.getElementById('fview').hidden=v!=='free';document.getElementById('wview').hidden=v!=='wb';if(v!=='listen'&&typeof L!=='undefined'&&L.on)lsStop();
   if(v==='study'){var nm=document.getElementById('modeName'),s=document.getElementById('modeSel');buildModeSel();var op=s.options[s.selectedIndex];nm.textContent=op?op.textContent.replace(/\s*\(\d+\)$/,''):'';}
-  if(v==='q'){renderQ();}else if(v==='listen'){renderL();}else if(v==='free'){renderF();}else if(v==='wb'){renderWB();}else if(v==='pair'){PM.st='set';renderP();}else render();try{window.scrollTo(0,0);}catch(e){}
+  if(v==='listen'){HOMEOPEN=null;buildHome();}if(v==='q'){renderQ();}else if(v==='listen'){renderL();}else if(v==='free'){renderF();}else if(v==='wb'){renderWB();}else if(v==='pair'){PM.st='set';renderP();}else render();try{window.scrollTo(0,0);}catch(e){}
 }
 /* ===== v93: koppintható példamondat + előre generált szófordítás ===== */
 var WTON=lsGet('szokartya-wt')!=='0',TR=null,WT={ok:0,sel:-1,map:[],e:null,cores:[]};
@@ -5522,6 +5522,7 @@ function render(){
     return;
   }
   tapEl.hidden=false;
+  try{if(isLearn()&&(SET.ord||'rev')!=='rev'&&SI(cur).seen&&!window.__nlm){var I3=dueInfo(topicSet());if(I3.nw.length&&newAllow()<=0){window.__nlm=1;toast5('A mai új szó keret betelt, ezért most ismétlések jönnek. Több új szóhoz: Beállítások, Napi új szavak.');}}}catch(e){}
   var d=DATA[cur],dir=effDir();
   stage.innerHTML='<div class="scene"><div class="drag" id="drag" tabindex="0" role="button" aria-label="Kártya, koppintásra megfordul"><div class="card" id="card">'+
   '<div class="face front">'+band(d)+'<div class="body">'+faceFront(d)+'</div></div>'+
@@ -5567,7 +5568,7 @@ function rwSound(kind){
   var AC=window.AudioContext||window.webkitAudioContext;if(!AC)return null;
   var a;try{a=new AC();}catch(e){return null;}
   try{if(a.state==='suspended')a.resume();}catch(e){}
-  var t=a.currentTime+.05,g=a.createGain();g.gain.value=.55;g.connect(a.destination);
+  var t=a.currentTime+.05,g=a.createGain();g.gain.value=.55*vGain();var cpx=a.createDynamicsCompressor();cpx.threshold.value=-3;cpx.knee.value=0;cpx.ratio.value=20;cpx.attack.value=.003;cpx.release.value=.1;g.connect(cpx);cpx.connect(a.destination);
   function tone(f,s,d,type,v){var o=a.createOscillator(),e=a.createGain();o.type=type||'sine';o.frequency.value=f;
     e.gain.setValueAtTime(0.0001,t+s);e.gain.linearRampToValueAtTime(v||.25,t+s+.02);e.gain.exponentialRampToValueAtTime(.001,t+s+d);
     o.connect(e);e.connect(g);o.start(t+s);o.stop(t+s+d+.05);}
@@ -5980,7 +5981,7 @@ try{if(localStorage.getItem('szokartya-ed-prev'))$('xUndo').hidden=false;}catch(
   sb.addEventListener('toggle',function(){if(sb.open)statsPanel();});
   window.statsPanel=statsPanel;
 })();
-var codeEl=document.getElementById('code'),msg=document.getElementById('msg');
+var msg=document.getElementById('bMsg');
 /* ===== Hallgatás ===== */
 var LSK='szokartya-ls',HLK='szokartya-hl',LSEL=[];
 var L={on:false,tok:0,paused:false,list:[],i:0,au:null,wl:null,sl:null,sleep:0};
@@ -6090,7 +6091,7 @@ async function fFix(){var last=null;for(var i=FL.length-1;i>=0;i--)if(FL[i].r===
   var sp=fEl('fSt');try{var j=await gPatient(function(){return gCall(gGet(),{sys:'You are a British English teacher. A Hungarian student (level '+g.o.lvl+') wrote or said the text below. Return ONLY a JSON object {"corrected":"the corrected natural English version, or the same text if it is already correct","note":"one or two short sentences in Hungarian explaining the main mistakes, or praise if there are none"}.',user:last},false);},{alive:function(){return !!fEl('fSt');},onWait:function(e,c,ctl){gSetWait(sp,e,c,ctl);}});
     gWaitDone(sp,'');var m='Javított változat: '+String(j.corrected||last)+'\n'+String(j.note||'');fAdd('t',m);fSt('');}catch(e){gWaitDone(sp,gHuman(e));}}
 function renderF(){var v=fEl('fview');if(!v)return;var o=fGet(),cv=cvGet();
-  v.innerHTML='<div class="qc"><div class="qh" style="background:#2a9d8f"><span>Szabad beszélgetés</span><button type="button" class="reset" id="fBack" style="margin:0">‹ Főoldal</button></div><div class="qb">'+
+  v.innerHTML='<div class="qc"><div class="qh" style="background:#2a9d8f"><span>Szabad beszélgetés</span></div><div class="qb">'+
   '<p class="hint">Beszélgess angolul, bármiről. A tanár válaszol, és kérdez. </p>'+
   '<div class="vrow"><select id="fTeach" hidden aria-label="Tanár"><option value="m">Tanár úr (férfi hang)</option><option value="f">Tanárnő (női hang)</option></select><select id="fVoice" aria-label="Hang"><option value="phone">Hang: a telefon hangja</option><option value="gem">Hang: Google Gemini</option></select></div>'+
   '<div class="chat" id="fLog"></div><p class="hint" id="fSt" role="status"></p><div id="fCmd" hidden>'+cmdHtml('fCmdI')+'</div>'+
@@ -6100,7 +6101,7 @@ function renderF(){var v=fEl('fview');if(!v)return;var o=fGet(),cv=cvGet();
   '<div class="qbtns"><button type="button" class="hb" id="fNew"><span style="text-align:center">Új beszélgetés</span></button></div><div class="qbtns"><button type="button" class="reset" id="fHome2">‹ Főoldal</button></div></div></div>';
   fEl('fTeach').value=cv.teach==='f'?'f':'m';fEl('fVoice').value=o.voice==='gem'?'gem':'phone';
   FL.forEach(function(x){fAdd(x.r,x.t,true);});if(!gGet().key)fSt('A szabad beszélgetéshez Google-kulcs kell (Beállítások, Nyelvi ellenőrzés), vagy az admin által adott hozzáférés.');
-  fEl('fBack').addEventListener('click',function(){showView('home');});fEl('fHome2').addEventListener('click',function(){showView('home');});
+  fEl('fHome2').addEventListener('click',function(){showView('home');});
   fEl('fTeach').addEventListener('change',function(){var x={};try{x=JSON.parse(lsGet(CVK)||'{}')||{};}catch(e){}x.teach=fEl('fTeach').value;lsSet(CVK,JSON.stringify(x));});
   fEl('fVoice').addEventListener('change',function(){fSetO('voice',fEl('fVoice').value);if(fEl('fVoice').value==='gem'&&!gGet().key)fSt('A Gemini hanghoz Google-kulcs kell, addig a telefon hangja szól.');});
   fEl('fSend').addEventListener('click',function(){if(FLIST&&!FON){FLIST.stop();return;}if(FON&&FLIST){FLIST.stop();return;}fSend(fEl('fTa').value);});
@@ -6243,13 +6244,6 @@ async function hsMan(){try{return JSON.parse(new TextDecoder().decode(await hsFe
 function hsCount(M){var n=0;Object.keys(M.clips||{}).forEach(function(v){n+=Object.keys(M.clips[v]).length;});return n;}
 async function hsCountToast(){try{var M=await hsMan();hsToast('Hangtár: '+hsCount(M)+' hang van a tárolóban.');}catch(e){}}
 function ppOfferGo(){netCheck().then(function(r){if(r.ok){ppStartAll();return;}netAsk(r.why,'a magyar hangmodelleket (kb. 200 MB)','Letöltenék',r.cur,r.unk).then(function(y){if(y){PPMOBT=Date.now();ppStartAll();}});});}
-function kWeekly(){var RK='szokartya-rem',now=new Date(),last=lsGet(RK)||'';
-  if(!last){lsSet(RK,kDay());return;}
-  var days=(now-new Date(last+'T00:00:00'))/86400000,due=days>=7||(now.getDay()===0&&now.getHours()>=20&&last!==kDay());
-  if(!due||lsGet('szokartya-remsnz')===kDay())return;
-  var any=false;try{any=Object.keys(st).length>0;}catch(e){}if(!any)return;
-  kBar('rem','Több mint egy hete nem mentetted le a haladásodat fájlba.','Mentés most',function(){dlBackup();},function(){lsSet('szokartya-remsnz',kDay());});
-}
 async function kGapReport(n,vsn){try{var P=pfGet();if(!P||!n)return;var last=parseInt(lsGet('szokartya-gaprep')||'0',10);if(Date.now()-last<604800000)return;var pw=lsGet('szokartya-pfpw-'+pfNk(P.cur));if(!pw)return;var d=await pfAuth(P.cur,pw);lsSet('szokartya-gaprep',String(Date.now()));await pfCall('/gap',{fid:d.fid,wcode:d.wcode,n:n,v:vsn.join(', ')});klog('hangtár','jeleztem az adminnak a hiányzó hangokat');}catch(e){}}
 function kInit(){try{if(!lsGet('szokartya-bertaclr')){lsSet('szokartya-bertaclr','1');ppMark('hu_HU-berta-medium',false);ppClearC('hu_HU-berta-medium');}}catch(e){}
   var L=parseInt(lsGet('szokartya-parlive')||'0',10);
@@ -6439,7 +6433,7 @@ async function kAuditAuto(){try{if(AUBUSY||KRUN||PG.run||PPBUSY||window.__trRun|
 async function kRun(why){
   if(KRUN||PG.run||PPBUSY||window.__trRun)return;KRUN=true;KLAST=Date.now();
   try{
-    klog('karmester','futás: '+why);kWeekly();
+    klog('karmester','futás: '+why);
     setTimeout(function(){kHealthRun(why);},4000);
     try{if(navigator.serviceWorker){var rg=await navigator.serviceWorker.getRegistration();if(rg)rg.update().catch(function(){});}}catch(e){}
     if(navigator.onLine===false){klog('hálózat','nincs kapcsolat');return;}
@@ -6450,7 +6444,7 @@ async function kRun(why){
   }catch(e){klog('hiba',String(e&&e.message||e).slice(0,120));}
   finally{KRUN=false;klog('karmester','kész');setTimeout(function(){kAuditAuto();},7000);try{if(window.trChain)setTimeout(function(){window.trChain(why,0);},2500);}catch(e){}}}
 setTimeout(function(){try{kInit();}catch(e){}kRun('indítás');},1200);
-document.addEventListener('visibilitychange',function(){if(document.hidden)return;try{kWeekly();}catch(e){}if(!KRUN&&Date.now()-KLAST>1800000)setTimeout(function(){kRun('az app előjött');},800);});
+document.addEventListener('visibilitychange',function(){if(document.hidden)return;if(!KRUN&&Date.now()-KLAST>1800000)setTimeout(function(){kRun('az app előjött');},800);});
 window.addEventListener('pagehide',function(){lsSet('szokartya-parlive','');});
 window.addEventListener('online',function(){setTimeout(function(){kRun('újra van internet');},1500);});
 try{if(navigator.connection&&navigator.connection.addEventListener)navigator.connection.addEventListener('change',function(){setTimeout(function(){kRun('a hálózat megváltozott');},1500);});}catch(e){}
@@ -6472,7 +6466,7 @@ try{if(navigator.connection&&navigator.connection.addEventListener)navigator.con
   function add(k,m){try{var a=get();a.push({t:Date.now(),k:k,m:String(m).slice(0,200)});if(a.length>200)a=a.slice(-200);lsSet(K,JSON.stringify(a));}catch(e){}}
   window.vlog=add;
   function fmt(t){var d=new Date(t),z=function(n){return ('0'+n).slice(-2);};return d.getFullYear()+'-'+z(d.getMonth()+1)+'-'+z(d.getDate())+' '+z(d.getHours())+':'+z(d.getMinutes());}
-  var CH={v165:'Az Új telefon gomb a levelet maga küldi el a profil e-mail címére (Worker v21 kell hozzá); ha nem megy, a saját levelezővel is elküldheted.',v164:'Egyszerűbb új telefon: a gomb csak felmenti a haladást és megnyit egy rövid levelet (nincs titkosított csomag). Új: „Visszaállítás helyreállító kulccsal” gomb a Profil részben. A felhős mentés most már minden beállítást visszahoz, a titkos kulcsok nélkül.',v163:'Javítás: az Átköltöztetés gomb régebbi profilnál is működik: ha ezen a telefonon hiányzik az e-mail cím vagy a jelszó, bekéri és ellenőrzi.',v162:'Új: „📲 Átköltöztetés másik telefonra” a Profil és mentés részben. Felmenti a haladást, titkosított linket készít (beállítások, kulcsok, szerver- és admin címek), és levélben elküldi a profil e-mail címére. Az új telefonon a link megnyitása és az áthelyezési jelszó után minden magától betöltődik.',v161:'Rejtett hibák javítva: Excel-import (régi témanevek és régi azonosítók miatt új csoport és duplikált kártya jött volna létre), admin gombok a trükk nélküli kártyákon, Karmester képszámláló.',v160:'Javítás: a képgenerálás eddig csak a már meglévő trükkös (cap) kártyákhoz készített képet, ezért a 260 kártya (az újak is, pl. a betűszó) kimaradt. Most ezeket veszi előre: a Gemini előbb memóriatrükköt és képleírást ír hozzájuk, aztán készül a kép.',v159:'Javítás: ha a Tanulás egy kijelölt témakörre van szűkítve, a „Mára kész” képernyő kiírja, hogy más témakörökben még van esedékes kártya, és egy gombbal átvált az összesre. Az Esedékes csempe a témakör száma mellett zárójelben az összeset is mutatja.',v158:'Az Excelből 143 új szókártya (Közlekedés, Időjárás, Technológia, Ruházat), rövid témanevek, azonos témák a tanulásban és a beszélgetésben.',v156:'Hibavédelem (mentési figyelmeztetés, hibanapló, import ellenőrzés), mezőszintű szinkron, nap határa 4:00, heti kártya, makacs szavak, napló-hibák másnapi ismétlése, jutalom az esedékesek után, váltakozó irány Könnyű szavaknál, Karmester témakör ellenőrzés, reccsenés javítás, proxy alap, szabad beszélgetés kapcsoló.',v155:'Admin: ✍ Saját ötlet gomb: a megadott leírásból csak új kép, vagy új trükk szöveg és kép.',v154:'Gyakorlás: egyszer látott / Könnyű / minden szó; Gyakorló menü gomb; alsó Főoldal gomb mindenhol; Egyéb szakasz törölve; Gemini hang végi reccsenés javítva; szabad beszélgetés cenzúra nélkül; napló: hibák aláhúzva; szósegítő mindig látszik.',v153:'Tanult csak Könnyű szinttől; csillagozás kivéve; Újra új szavak összekeverve; fix időközök: Nehéz 1, Jó 2, Könnyű 5, 15, 30 nap.',v152:'Gyakorlási pontok: minden szónak 0–10 pontja van (100% = begyakorolt), napi legfeljebb +2/−2 változással; minden gyakorlás végén összegző ablak; Diktálás: hiba után hibátlan újrabeírással nincs büntetés, napi 5 vagy 10 betű segítség; Beállítások: Gyakorlási állapot lista (összes / érintett szavak). A Memóriajáték nem ad pontot.',v151:'Témakörök: a kártya háttere halványan kitöltődik aszerint, hány szót jelöltél Könnyűre (vagy 15/30 napra), a szám pedig „könnyű / összes” (pl. 12/57). A korábbi értékeléseknél becsli, mostantól pontosan számol.',v150:'Teljes ellenőrzés: a Karmester naponta egyszer (wifin) és új verzió után ellenőrzi a hangokat (tár és telefon, sérült fájlokat is), a képeket és a szófordítást, és javítja a hiányt. Mobilneten csak kérdezve tölt. Kézzel: Karmester napló, Teljes ellenőrzés most.',v149:'A példamondat és a szó közötti szófordítás sávja újra az eredeti világos hátterű (egy ütköző stílus tette szürkévé és szűkítette). Ha egy Piper hang nincs a telefonon, kiírja, miért szól a telefon hangja.',v148:'Egyetlen hangbeállítás: a „Hang beállítása” menü férfi/női választása dönt a beszélgetőpartnerről, a tanárról és a kifejezés-felolvasóról (a többi helyen ez eltűnt). A Karmester most a Beszélgetés angol kérdésmondatainak hangját is ellenőrzi és pótolja. A hibák piros aláhúzással vannak jelölve (nem karikával); a lenti szóra koppintva szaggatottra vált az aláhúzás, gyorsan kétszer koppintva a szó „rosszul olvasott, nem hiba” lesz (a naplóba is). Sor alapú hibajelölés: a Gemini a sorokat jelöli meg, a szavak pontos helyét az app számolja ki a tintából, így a piros dobozok a szavakon vannak. A szószámot az app maga számolja. Írásnapló: a Papírra írás és a Munkafüzet-ellenőrzés után a bevitt szöveg, a javított változat, a pontok és a hibák automatikusan mentődnek (kép nélkül), másolható és letölthető, és a profilmentéssel a felhőbe is kerül.',v147:'Munkafüzet-ellenőrzés: a feladat és a válaszok egy lapon vannak, egyben olvassa be (magyar vagy angol feladat, több kérdés, több A4 lap), kérdésenkénti értékeléssel',v146:'Új: Munkafüzet-ellenőrzés a Papírra írásnál (géppel írt feladat + papírra írt válasz, vizsgaszerű értékelés); a képeket a telefon a szövegre vágja feltöltés előtt, így kevesebb adat megy a Geminihez',v145:'Papírra írás: nemcsak kézírást, hanem a képen látható nyomtatott angol szöveget is kiolvassa és ellenőrzi',v144:'Papírra írás: a feltöltés és a kiolvasás állapota (másodpercszámlálóval) a gombok alatt látszik, a kiválasztott kép azonnal megjelenik',v143:'Papírra írás: a hibák a fotón jelennek meg (piros keret a hibás szón, szaggatott a bizonytalan olvasaton, koppintásra javítás és magyarázat); egyetlen Gemini-hívás',v142:'Új: Papírra írás (fotó a papírról, Gemini kiolvassa és javítja); Főoldal gombok mindenhol pirosak; Szabad beszélgetésnél Főoldal; esedékesnél mindig a legrégebbi jön; kép nélküli kártyán jelzés; slate és tidal trükk',v141:'Epidemic: új memóriatrükk az epicentrummal',v140:'Szavak fordítása: kötőjeles, kiemelt szavak (energy-saving, life-expectancy stb.) is illeszkednek a mondathoz',v139:'Szavak fordítása: a ragos alak (pl. epidemics) is illeszkedik a mondathoz, nem jön a „nem illeszthető össze” üzenet',v138:'Képváltás, Új kép, Új ötlet: a kártya a hátoldalán marad, nem fordul vissza; a trükk-szövegek is frissülnek',v137:'Hiányzó hangok: az Elkészítés gomb nem marad hang nélkül, ha éppen dolgozik valami, kiírja és megvárja',v136:'Új témakörök: Szabadidő és kultúra, Vásárlás, Média (117 új kártya), 7 szövegjavítás',v69:'Hangok a privát tárból, a Worker közvetítésével',v70:'Gemini automatikus modellváltás, mikrofon-segítség, Karmester Gemini napló',v71:'Verzió-követő, GitHub kulcs háttérben (admin), „minden szó" a Hallgatásban, mai haladás törlése',v72:'Hallgatás: alapból a letöltött Piper hang',v73:'Gemini: modelllista automatikus lekérése, rossz modellek kihagyása, hibakód kiírása',v74:'Gemini admin hozzáférés: állapotsor, közös kulcs azonosítója, Worker CORS javítás',v75:'Mikrofon: csendes felvétel; a hang csak küldéskor vagy hosszabb csend után megy a Geminihez',v76:'Gemini állapotsor: utolsó sikeres hívás ideje, használt modell',v77:'Beszélgetés: adaptív szövegdoboz, az oldallal együtt növő beszélgetés',v78:'Hangos beszélgetés: a szövegdoboz beküldés után kiürül',v79:'Hangparancsok a „Hallgatlak" alatt, a beállításokból kikerültek',v80:'Gemini hang: modellválasztás a Google listájából, működő modellre váltás',v81:'Egészség-ellenőrzés: a háttérkulcsot a Workeren át ellenőrzi',v82:'Gemini-hiba beszélgetés közben: pásztázó sáv, háttér-újrapróbálás, a tanár elnézést kér',v83:'Minden Gemini-hibánál egységes kezelés: sáv, újrapróbálás, gombok',v84:'Piper hang: a darabok egy hangfájllá fűzve, dadogás nélkül',v85:'Felolvasás rövid egységekben, hogy a Spotify csak halkuljon',v86:'Piper és Gemini hang Web Audióval, a háttérzene nem áll le; állítható hangerő',v87:'Új témakör: Sport (49 kártya); három kártya átnevezve',v88:'A magyar hang a rövidítéseket teljes alakban mondja; az angol a sy-t is feloldja',v89:'Hangok készítése: automata plafon a telefon adataiból, lefagyás előtti visszaváltás',
+  var CH={v166:'Jelszó helyett csak helyreállító kulcs (regisztráció, belépés). A biztonsági mentés a Profil részbe került, csak fájlba mentés, emlékeztető nélkül. Hangerő: a hangfájlok és a jutalomhang is erősíthető (akár 300%). A Főoldal gombok lent vannak. A Hallgatásban is látszik a főmenü. A profil neve mellett az e-mail is látszik.',v165:'Az Új telefon gomb a levelet maga küldi el a profil e-mail címére (Worker v21 kell hozzá); ha nem megy, a saját levelezővel is elküldheted.',v164:'Egyszerűbb új telefon: a gomb csak felmenti a haladást és megnyit egy rövid levelet (nincs titkosított csomag). Új: „Visszaállítás helyreállító kulccsal” gomb a Profil részben. A felhős mentés most már minden beállítást visszahoz, a titkos kulcsok nélkül.',v163:'Javítás: az Átköltöztetés gomb régebbi profilnál is működik: ha ezen a telefonon hiányzik az e-mail cím vagy a jelszó, bekéri és ellenőrzi.',v162:'Új: „📲 Átköltöztetés másik telefonra” a Profil és mentés részben. Felmenti a haladást, titkosított linket készít (beállítások, kulcsok, szerver- és admin címek), és levélben elküldi a profil e-mail címére. Az új telefonon a link megnyitása és az áthelyezési jelszó után minden magától betöltődik.',v161:'Rejtett hibák javítva: Excel-import (régi témanevek és régi azonosítók miatt új csoport és duplikált kártya jött volna létre), admin gombok a trükk nélküli kártyákon, Karmester képszámláló.',v160:'Javítás: a képgenerálás eddig csak a már meglévő trükkös (cap) kártyákhoz készített képet, ezért a 260 kártya (az újak is, pl. a betűszó) kimaradt. Most ezeket veszi előre: a Gemini előbb memóriatrükköt és képleírást ír hozzájuk, aztán készül a kép.',v159:'Javítás: ha a Tanulás egy kijelölt témakörre van szűkítve, a „Mára kész” képernyő kiírja, hogy más témakörökben még van esedékes kártya, és egy gombbal átvált az összesre. Az Esedékes csempe a témakör száma mellett zárójelben az összeset is mutatja.',v158:'Az Excelből 143 új szókártya (Közlekedés, Időjárás, Technológia, Ruházat), rövid témanevek, azonos témák a tanulásban és a beszélgetésben.',v156:'Hibavédelem (mentési figyelmeztetés, hibanapló, import ellenőrzés), mezőszintű szinkron, nap határa 4:00, heti kártya, makacs szavak, napló-hibák másnapi ismétlése, jutalom az esedékesek után, váltakozó irány Könnyű szavaknál, Karmester témakör ellenőrzés, reccsenés javítás, proxy alap, szabad beszélgetés kapcsoló.',v155:'Admin: ✍ Saját ötlet gomb: a megadott leírásból csak új kép, vagy új trükk szöveg és kép.',v154:'Gyakorlás: egyszer látott / Könnyű / minden szó; Gyakorló menü gomb; alsó Főoldal gomb mindenhol; Egyéb szakasz törölve; Gemini hang végi reccsenés javítva; szabad beszélgetés cenzúra nélkül; napló: hibák aláhúzva; szósegítő mindig látszik.',v153:'Tanult csak Könnyű szinttől; csillagozás kivéve; Újra új szavak összekeverve; fix időközök: Nehéz 1, Jó 2, Könnyű 5, 15, 30 nap.',v152:'Gyakorlási pontok: minden szónak 0–10 pontja van (100% = begyakorolt), napi legfeljebb +2/−2 változással; minden gyakorlás végén összegző ablak; Diktálás: hiba után hibátlan újrabeírással nincs büntetés, napi 5 vagy 10 betű segítség; Beállítások: Gyakorlási állapot lista (összes / érintett szavak). A Memóriajáték nem ad pontot.',v151:'Témakörök: a kártya háttere halványan kitöltődik aszerint, hány szót jelöltél Könnyűre (vagy 15/30 napra), a szám pedig „könnyű / összes” (pl. 12/57). A korábbi értékeléseknél becsli, mostantól pontosan számol.',v150:'Teljes ellenőrzés: a Karmester naponta egyszer (wifin) és új verzió után ellenőrzi a hangokat (tár és telefon, sérült fájlokat is), a képeket és a szófordítást, és javítja a hiányt. Mobilneten csak kérdezve tölt. Kézzel: Karmester napló, Teljes ellenőrzés most.',v149:'A példamondat és a szó közötti szófordítás sávja újra az eredeti világos hátterű (egy ütköző stílus tette szürkévé és szűkítette). Ha egy Piper hang nincs a telefonon, kiírja, miért szól a telefon hangja.',v148:'Egyetlen hangbeállítás: a „Hang beállítása” menü férfi/női választása dönt a beszélgetőpartnerről, a tanárról és a kifejezés-felolvasóról (a többi helyen ez eltűnt). A Karmester most a Beszélgetés angol kérdésmondatainak hangját is ellenőrzi és pótolja. A hibák piros aláhúzással vannak jelölve (nem karikával); a lenti szóra koppintva szaggatottra vált az aláhúzás, gyorsan kétszer koppintva a szó „rosszul olvasott, nem hiba” lesz (a naplóba is). Sor alapú hibajelölés: a Gemini a sorokat jelöli meg, a szavak pontos helyét az app számolja ki a tintából, így a piros dobozok a szavakon vannak. A szószámot az app maga számolja. Írásnapló: a Papírra írás és a Munkafüzet-ellenőrzés után a bevitt szöveg, a javított változat, a pontok és a hibák automatikusan mentődnek (kép nélkül), másolható és letölthető, és a profilmentéssel a felhőbe is kerül.',v147:'Munkafüzet-ellenőrzés: a feladat és a válaszok egy lapon vannak, egyben olvassa be (magyar vagy angol feladat, több kérdés, több A4 lap), kérdésenkénti értékeléssel',v146:'Új: Munkafüzet-ellenőrzés a Papírra írásnál (géppel írt feladat + papírra írt válasz, vizsgaszerű értékelés); a képeket a telefon a szövegre vágja feltöltés előtt, így kevesebb adat megy a Geminihez',v145:'Papírra írás: nemcsak kézírást, hanem a képen látható nyomtatott angol szöveget is kiolvassa és ellenőrzi',v144:'Papírra írás: a feltöltés és a kiolvasás állapota (másodpercszámlálóval) a gombok alatt látszik, a kiválasztott kép azonnal megjelenik',v143:'Papírra írás: a hibák a fotón jelennek meg (piros keret a hibás szón, szaggatott a bizonytalan olvasaton, koppintásra javítás és magyarázat); egyetlen Gemini-hívás',v142:'Új: Papírra írás (fotó a papírról, Gemini kiolvassa és javítja); Főoldal gombok mindenhol pirosak; Szabad beszélgetésnél Főoldal; esedékesnél mindig a legrégebbi jön; kép nélküli kártyán jelzés; slate és tidal trükk',v141:'Epidemic: új memóriatrükk az epicentrummal',v140:'Szavak fordítása: kötőjeles, kiemelt szavak (energy-saving, life-expectancy stb.) is illeszkednek a mondathoz',v139:'Szavak fordítása: a ragos alak (pl. epidemics) is illeszkedik a mondathoz, nem jön a „nem illeszthető össze” üzenet',v138:'Képváltás, Új kép, Új ötlet: a kártya a hátoldalán marad, nem fordul vissza; a trükk-szövegek is frissülnek',v137:'Hiányzó hangok: az Elkészítés gomb nem marad hang nélkül, ha éppen dolgozik valami, kiírja és megvárja',v136:'Új témakörök: Szabadidő és kultúra, Vásárlás, Média (117 új kártya), 7 szövegjavítás',v69:'Hangok a privát tárból, a Worker közvetítésével',v70:'Gemini automatikus modellváltás, mikrofon-segítség, Karmester Gemini napló',v71:'Verzió-követő, GitHub kulcs háttérben (admin), „minden szó" a Hallgatásban, mai haladás törlése',v72:'Hallgatás: alapból a letöltött Piper hang',v73:'Gemini: modelllista automatikus lekérése, rossz modellek kihagyása, hibakód kiírása',v74:'Gemini admin hozzáférés: állapotsor, közös kulcs azonosítója, Worker CORS javítás',v75:'Mikrofon: csendes felvétel; a hang csak küldéskor vagy hosszabb csend után megy a Geminihez',v76:'Gemini állapotsor: utolsó sikeres hívás ideje, használt modell',v77:'Beszélgetés: adaptív szövegdoboz, az oldallal együtt növő beszélgetés',v78:'Hangos beszélgetés: a szövegdoboz beküldés után kiürül',v79:'Hangparancsok a „Hallgatlak" alatt, a beállításokból kikerültek',v80:'Gemini hang: modellválasztás a Google listájából, működő modellre váltás',v81:'Egészség-ellenőrzés: a háttérkulcsot a Workeren át ellenőrzi',v82:'Gemini-hiba beszélgetés közben: pásztázó sáv, háttér-újrapróbálás, a tanár elnézést kér',v83:'Minden Gemini-hibánál egységes kezelés: sáv, újrapróbálás, gombok',v84:'Piper hang: a darabok egy hangfájllá fűzve, dadogás nélkül',v85:'Felolvasás rövid egységekben, hogy a Spotify csak halkuljon',v86:'Piper és Gemini hang Web Audióval, a háttérzene nem áll le; állítható hangerő',v87:'Új témakör: Sport (49 kártya); három kártya átnevezve',v88:'A magyar hang a rövidítéseket teljes alakban mondja; az angol a sy-t is feloldja',v89:'Hangok készítése: automata plafon a telefon adataiból, lefagyás előtti visszaváltás',
     v93:'Példamondat-fordítások: készítés, csomag fel- és letöltése, Excel be/ki; szavak koppintása a mondatban',v94:'Fordítás automatikus indítása és ütemezése',v95:'Profil-szerver alapcím beállítása',v96:'Kikerült kártyák maradék adatainak takarítása',v97:'Sport témakör: memóriatrükkök és ábrák mind a 49 kártyához',
     v105:'Gyakorlás: hibás szavak újragyakorlása, játékonkénti rekordok, „Új rekord!" jutalom csak rekordnál',v108:'Képek: próbakép-rács és jóváhagyás (3 kép), stílus-megjegyzés',v109:'Képek: a keretre vonatkozó hibaüzenet magyarázata',v110:'Képek: kézi import a Gemini-alkalmazásból (promptok letöltése, fájlok párosítása)',v111:'Képek: kisebb javítás',v112:'Képek: Cloudflare Worker alapú generálás (Worker cím és kulcs)',
     v113:'Jobbra húzás a kártya elején „Jó" értékelés; Gemini képgenerálás törölve',v114:'Képek: Worker cím és kulcs Mentés/Törlés, Kapcsolat próbája',v115:'Képgenerálás jog adminoknak (admin oldali kapcsoló)',v116:'Előző kép visszaállítása (30 nap)',v117:'Új ötlet gomb: új memóriatrükk, leírás és kép; admin kapcsoló',v118:'Régi kép és szöveg 100 napig megmarad; „Frissült" felirat a felhasználóknál',v119:'Képek megjelenítése galéria: 25/50/100/összes, szűrés, keresés',v120:'Változattörténet kártyánként: Vissza és Következő gomb (legfeljebb 10 változat)',v121:'Keret-jelző UTC éjfélhez igazítva, magyar idejű kiírás',v122:'Késő Cloudflare-nullázás magyarázata a hibaüzenetben',v123:'Eredeti Cloudflare-üzenet elöl, Képgenerálás próbája gomb, pontosabb kvótafelismerés',v124:'Verzió-követő: a Claude változási pontjai tömören, törölhetetlenül a táblában',v135:'Verzió-követő: a Claude változási pontjai minden új verziónál megjelennek (korábban a v130 felett nem látszottak); Worker v20 sor',v134:'Új Excel (8): mind az 59 egyéni jegyzet beépítve a kártyák magyarázatába („A jegyzeted:”), elírások javítva',v133:'Nincs saját képlimit: a Cloudflare dönt; hibánál a Worker a második fiókkal próbál, minden hibát és a második fiók használatát a Karmester naplózza',v132:'Napi képlimit alapból 30 (a Cloudflare 10 000 egység kitart a kézi Új kép/Új ötlet számára is), becsült fogyasztás kiírva',v131:'Új kép/Új ötlet mindig megpróbálja a generálást (a második fiók is), nem blokkol a keret-jelzővel; a jelző 1 óra múlva lejár; részletes hibaüzenet fiókonként',v130:'Új kép és Új ötlet a háttérben fut (kártyánként, a tanulás közben), mindig jelez; a felhős mentés emlékeztető csak 3 nap után és csak tényleges változásnál',v129:'Karmester mindig pótolja a szófordítás-hiányt (20 percenként, kikapcsolás nélkül); felhasználónál hiányzó kártyánál újra letölti a táblázatot',v128:'Szófordítás automatikusan: minden hiányzó vagy hibás kártya, folyamatosan, ellenőrzés-jelzéssel',v127:'Admin: hiányzó szófordításnál gomb a kártyán, ami elkészíti és feltölti',v126:'Képprompt: a szereplők európaiak és jobbkezesek',v125:'Jobb képprompt: a szereplő fizikai cselekvése, a hangutánzó tárgy kölcsönhatása; szigorúbb memóriatrükk-szabályok, önellenőrzés és újrapróbálás'},
@@ -6656,7 +6650,7 @@ async function hsDelEn(st){if(!isAdm())throw new Error('törölni csak az admin 
   function sh(){if(ph)ph.style.display=enVoiceSel()==='ph'?'':'none';}
   ev.value=enVoiceSel();ew.value=enMode('w');es.value=enMode('s');sh();
   ev.addEventListener('change',function(){lsSet(ENV,ev.value);sh();if(ev.value!=='ph'){var tcs=document.getElementById('tcSel');if(tcs){tcs.value=ev.value==='pf'?'f':'m';try{tcs.dispatchEvent(new Event('change'));}catch(e){}}else{try{kRun('angol hang választva');}catch(e){}}}});
-  (function(){var gt=document.getElementById('gnTest');if(gt)gt.addEventListener('click',function(){var t=document.getElementById('tcTest'),m=document.getElementById('tcMsg');window.__lp=null;if(t)t.click();setTimeout(function(){var l=window.__lp;if(m)m.textContent=l==='wa'?'':l==='audio'?'Ez a hang a szokásos lejátszóval szólt, ezért a hangerő nem emelhető 100% fölé. Kapcsold be a háttérzene opciót a Részletekben.':'Ez a hang a telefon beépített hangja (nincs letöltött Piper hang), ennek erejét a böngésző nem engedi 100% fölé. A Piper hangoknál működik a 125% és 150%.';},1500);});var bs=document.getElementById('bgSel'),gs=document.getElementById('gnSel');if(bs){bs.value=lsGet(BGK)==='0'?'0':'1';bs.addEventListener('change',function(){lsSet(BGK,bs.value);});}if(gs){var gv=vPct();gs.value=gv<1.125?'1':gv<1.375?'1.25':gv<1.625?'1.5':gv<1.875?'1.75':'2';gs.addEventListener('change',function(){lsSet(VGK,gs.value);try{if(WAC&&WAC._g)WAC._g.gain.value=vGain();}catch(e){}});}})();
+  (function(){var gt=document.getElementById('gnTest');if(gt)gt.addEventListener('click',function(){var t=document.getElementById('tcTest'),m=document.getElementById('tcMsg');window.__lp=null;if(t)t.click();setTimeout(function(){var l=window.__lp;if(m)m.textContent=l==='wa'?'':l==='audio'?'Ez a hang a szokásos lejátszóval szólt, ezért a hangerő nem emelhető 100% fölé. Kapcsold be a háttérzene opciót a Részletekben.':'Ez a hang a telefon beépített hangja (nincs letöltött Piper hang), ennek erejét a böngésző nem engedi 100% fölé. A Piper hangoknál működik a 125% és 150%.';},1500);});var bs=document.getElementById('bgSel'),gs=document.getElementById('gnSel');if(bs){bs.value=lsGet(BGK)==='0'?'0':'1';bs.addEventListener('change',function(){lsSet(BGK,bs.value);});}if(gs){var gv=vPct();gs.value=gv<1.125?'1':gv<1.375?'1.25':gv<1.625?'1.5':gv<1.875?'1.75':gv<2.25?'2':gv<2.75?'2.5':'3';gs.addEventListener('change',function(){lsSet(VGK,gs.value);try{if(WAC&&WAC._g)WAC._g.gain.value=vGain();}catch(e){}});}})();
   ew.addEventListener('change',function(){lsSet(ENW,ew.value);try{kRun('angol beállítás');}catch(e){}});
   es.addEventListener('change',function(){lsSet(ENS,es.value);try{kRun('angol beállítás');}catch(e){}});
   document.getElementById('enVTest').addEventListener('click',function(){var t=sayText(DATA[0]);if(!enNeed(t)){speak('Good morning. This is a pronunciation test.');return;}
@@ -6888,32 +6882,9 @@ async function hLoad(fl,over,prog){var dec=new TextDecoder(),have=over?null:new 
 })();
 function mkCode(){return btoa(unescape(encodeURIComponent(JSON.stringify({v:5,ts:Date.now(),cards:st,sx:SET,ed:ED,set:{limit:SET.limit,voice:lsGet(VKEY)||'',rate:vrate,auto:AUTO?1:0,what:WHAT,pref:PREF},ex:{cv:lsGet('szokartya-cv')||'',go:lsGet(GO)||'',gm:lsGet(GM)||'',ui:lsGet(UIK)||'',ls:lsGet(LSK)||'',hl:lsGet(HLK)||'',acc:lsGet('szokartya-acc')||'',hv:lsGet('szokartya-hvoice')||'',gtv:lsGet(GTK)||'',hg:lsGet('szokartya-hg')||'',ppv:lsGet('szokartya-ppv')||'',lhg:lsGet('szokartya-lhg')||'',pn:lsGet('szokartya-pn')||'',wl:lsGet('szokartya-wlog')||''},x:pfExAll()}))));}
 function dlBackup(){var code=mkCode(),d=new Date(),n='szokartya_mentes_'+d.getFullYear()+'-'+('0'+(d.getMonth()+1)).slice(-2)+'-'+('0'+d.getDate()).slice(-2)+'.txt';
-  try{var bl=new Blob([code],{type:'text/plain'}),a=document.createElement('a');a.href=URL.createObjectURL(bl);a.download=n;document.body.appendChild(a);a.click();setTimeout(function(){URL.revokeObjectURL(a.href);a.remove();},4000);try{localStorage.setItem('szokartya-rem',kDay());}catch(x){}return n;}catch(e){return '';}}
+  try{var bl=new Blob([code],{type:'text/plain'}),a=document.createElement('a');a.href=URL.createObjectURL(bl);a.download=n;document.body.appendChild(a);a.click();setTimeout(function(){URL.revokeObjectURL(a.href);a.remove();},4000);return n;}catch(e){return '';}}
 window.dlBackup=dlBackup;
 document.getElementById('bFile').addEventListener('click',function(){var n=dlBackup();msg.textContent=n?('Letöltöttem: '+n+'. A telefon Letöltések (Download) mappájában találod. A Google-kulcs nincs benne.'):'A letöltés ezen a böngészőn nem sikerült, használd a vágólapos mentést.';});
-document.getElementById('bFileBtn').addEventListener('click',function(){document.getElementById('bFileIn').click();});
-document.getElementById('bFileIn').addEventListener('change',function(){var f=this.files&&this.files[0];if(!f)return;var r=new FileReader();r.onload=function(){codeEl.value=String(r.result||'').trim();document.getElementById('bLoad').click();};r.readAsText(f);this.value='';});
-document.getElementById('bSave').addEventListener('click',function(){
-  var code=mkCode();codeEl.value=code;
-  function sel(){codeEl.focus();codeEl.select();msg.textContent='Másold ki a kódot a mezőből, és mentsd el a Keepbe vagy egy Google Dokumentumba.';}
-  try{navigator.clipboard.writeText(code).then(function(){msg.textContent='A kód a vágólapon van. Illeszd be a Keepbe vagy egy Google Dokumentumba.';},sel);}catch(e){sel();}
-});
-document.getElementById('bLoad').addEventListener('click',function(){
-  try{
-    var raw=atob(codeEl.value.trim()),o;try{o=JSON.parse(decodeURIComponent(escape(raw)));}catch(x){o=JSON.parse(raw);}
-    var bke=bkCheck(o);if(bke){msg.textContent=bke;return;}
-    var n=mergeSt(o.cards);saveLocal();
-    if(o.ed&&mergeEd(o.ed)){saveEd();applyEdits();}
-    if(o.sx&&adoptSet(o.sx)){saveSet();document.getElementById('rwSel').value=SET.rw;document.getElementById('rmSel').value=String(SET.rm);setUi();}
-    if(o.set){var q=o.set;if(+q.limit>=0){SET.limit=+q.limit;SET.t=Date.now();saveSet();var ls=document.getElementById('limSel');if(ls)ls.value=String(SET.limit);}
-      if(q.voice)lsSet(VKEY,q.voice);if(q.rate===0.7||q.rate===0.9){vrate=q.rate;lsSet(RKEY,String(vrate));document.getElementById('rateSel').value=String(vrate);}
-      AUTO=q.auto==1;lsSet('szokartya-auto',AUTO?'1':'0');document.getElementById('autoSel').value=AUTO?'1':'0';
-      WHAT=q.what==='s'?'s':'w';lsSet('szokartya-what',WHAT);document.getElementById('whatSel').value=WHAT;loadVoices();if(q.pref)setPref(q.pref);}
-    var rl=false;if(o.ex){try{if(o.ex.wl)lsSet('szokartya-wlog',o.ex.wl);if(o.ex.cv)lsSet('szokartya-cv',o.ex.cv);if(o.ex.go)lsSet(GO,o.ex.go);if(o.ex.gm)lsSet(GM,o.ex.gm);if(o.ex.ui)lsSet(UIK,o.ex.ui);if(o.ex.ls)lsSet(LSK,o.ex.ls);if(o.ex.acc)lsSet('szokartya-acc',o.ex.acc);if(o.ex.hv)lsSet('szokartya-hvoice',o.ex.hv);if(o.ex.gtv)lsSet(GTK,o.ex.gtv);if(o.ex.hg)lsSet('szokartya-hg',o.ex.hg);if(o.ex.ppv)lsSet('szokartya-ppv',o.ex.ppv);if(o.ex.lhg)lsSet('szokartya-lhg',o.ex.lhg);if(+o.ex.pn>0)lsSet('szokartya-pnote',String(o.ex.pn));if(o.ex.hl)lsSet(HLK,o.ex.hl);rl=true;}catch(e){}}
-    queued=true;flush();render();if(rl)setTimeout(function(){location.reload();},1200);
-    msg.textContent=n?('Visszatöltve: '+n+' kártya haladása frissült. A meglévő haladásod megmaradt.'):'Nincs újabb adat a kódban, a haladásod változatlan.';
-  }catch(e){msg.textContent='A kód nem olvasható. Másold be teljes egészében.';}
-});
 /* --- Profilok v2: titkosított felhős mentés, profil-közvetítő (Worker) --- */
 var PFK='szokartya-profs',PFW='szokartya-pfw',PFBUSY=false,PFT=null,PFKC={};
 function pfGet(){var o=null;try{o=JSON.parse(lsGet(PFK)||'null');}catch(e){}return o&&o.cur?o:null;}
@@ -7448,7 +7419,7 @@ document.addEventListener('click',function(e){var b=e.target.closest&&e.target.c
   imxLoad().then(function(){stat();setTimeout(function(){imxFetch(false).then(function(){stat();}).catch(function(){});mtFetch(false).catch(function(){});},6000);});
 })();
 
-var APPV='v165';
+var APPV='v166';
 var PFRA='ABCDEFGHJKLMNPQRSTUVWXYZ23456789';
 function pfRecGen(){var u=crypto.getRandomValues(new Uint8Array(16)),k='';for(var i=0;i<16;i++)k+=PFRA[u[i]&31];return k;}
 function pfRecFmt(k){return String(k).replace(/(.{4})(?=.)/g,'$1-');}
@@ -7542,7 +7513,7 @@ function pfEmGet(n){return lsGet('szokartya-pfem-'+pfNk(n))||'';}
 /* ===== Átköltöztetés (egyszerű, v164): szinkron + rövid levél ===== */
 var PFXB=/^szokartya-(klog|vlog|wlog|appv|swappend|hsnz|hlth-snz|hlth-hs|hlth-gh|pfres|pfsnz|pfleft|pfnext|pfd|pfok|pfjoin|audit|profs|pfw|v1|v2|set|ed|ed-prev|inv|dc|pdec|imxd|imd|imup|imbatch|imgpg|mtup|mtd|gtf|gtst|gemfp|gemleft|gemok|gem|gaplt|gaprep|dev|adm|ghkbg|imgk|tpdone|remsnz|rem|welcomed|wkat|news|gate|gk|ghk|im|hsc|apriv|atok)$|^szokartya-(snap-|pfat-|pfv-|pfpw-|pfem-)/;
 function pfExAll(){var o={};try{for(var i=0;i<localStorage.length;i++){var k=localStorage.key(i);if(!/^szokartya-/.test(k)||PFXB.test(k))continue;var v=localStorage.getItem(k);if(v!=null&&v!==''&&v.length<6000)o[k]=v;}}catch(e){}return o;}
-function tpMail(P){var u=tpUrls(),adm=isAdm(),L=['Szia!','','Új telefonon így kapod vissza a Szókártya fiókodat (profil: "'+P.cur+'"):','','1. Nyisd meg: '+u.app,'2. Beállítások, Profil, "Meglévő profil betöltése": profil neve + e-mail cím + jelszó.','   Ha a jelszót elfelejtetted: "Elfelejtettem a jelszavam", és a regisztrációkor kapott helyreállító kulcs + e-mail cím kell.','3. Kész: a haladásod és a beállításaid magától visszajönnek.'];
+function tpMail(P){var u=tpUrls(),adm=isAdm(),L=['Szia!','','Új telefonon így kapod vissza a Szókártya fiókodat (profil: "'+P.cur+'"):','','1. Nyisd meg: '+u.app,'2. Beállítások, Profil, "Meglévő profil betöltése": profil neve + e-mail cím + helyreállító kulcs (a regisztrációkor e-mailben kaptad).','3. Kész: a haladásod és a beállításaid magától visszajönnek.'];
  if(adm){L.push('','Admin: az admin jog, a GitHub-kulcs, a Gemini és a képkészítés a profilhoz kötött, magától visszajön.','Admin oldal: '+u.admin);if(u.gh)L.push('GitHub: '+u.gh);}
  return {to:pfEmGet(P.cur),subject:'Szókártya: új telefon, '+P.cur,body:L.join('\n')};}
 function tpUrls(){var o=location.origin,pa=location.pathname.replace(/[^\/]*$/,''),m=/^([^.]+)\.github\.io$/.exec(location.hostname),rp=pa.split('/').filter(Boolean)[0],u={app:o+pa,admin:o+pa+'admin.html'};if(m&&rp)u.gh='https://github.com/'+m[1]+'/'+rp;return u;}
@@ -7550,14 +7521,14 @@ function tpModal(id,title,html){var o=document.createElement('div');o.className=
 function tpBtn(o,t,fn){var b=document.createElement('button');b.type='button';b.className='reset';b.textContent=t;b.addEventListener('click',function(){fn(b,o);});o.querySelector('.rwbox').appendChild(b);return b;}
 async function pfMove(){var P=pfGet(),pw=P?lsGet('szokartya-pfpw-'+pfNk(P.cur)):'';
  if(!P){var o0=tpModal('tpno','Új telefon','<p>Ehhez profil kell. Hozz létre profilt, vagy töltsd be a meglévőt.</p>');tpBtn(o0,'Új profil',function(b,o){o.remove();var x=document.getElementById('pfNew');if(x)x.click();});tpBtn(o0,'Bezár',function(b,o){o.remove();});return;}
- if(!pw||!pfEmGet(P.cur)){var need=[];if(!pw)need.push('a jelszavad');if(!pfEmGet(P.cur))need.push('az e-mail címed');
-  var oq=tpModal('tpmiss','Új telefon','<p>Be vagy lépve mint <b>'+esc(P.cur)+'</b>, de ezen a telefonon hiányzik '+need.join(' és ')+'. Add meg, ellenőrzöm és elmentem.</p>'+(pfEmGet(P.cur)?'':'<input class="hsin" id="tpEm" type="email" placeholder="E-mail cím" autocomplete="off" autocapitalize="off">')+(pw?'':'<input class="hsin" id="tpPwd" type="password" placeholder="Profil jelszó" autocomplete="off">')+'<p class="msg pfE" id="tpE" role="status"></p>');
+ if(!pw||!pfEmGet(P.cur)){var need=[];if(!pw)need.push('a helyreállító kulcsod');if(!pfEmGet(P.cur))need.push('az e-mail címed');
+  var oq=tpModal('tpmiss','Új telefon','<p>Be vagy lépve mint <b>'+esc(P.cur)+'</b>, de ezen a telefonon hiányzik '+need.join(' és ')+'. Add meg, ellenőrzöm és elmentem.</p>'+(pfEmGet(P.cur)?'':'<input class="hsin" id="tpEm" type="email" placeholder="E-mail cím" autocomplete="off" autocapitalize="off">')+(pw?'':'<input class="hsin" id="tpPwd" type="password" placeholder="Helyreállító kulcs" autocomplete="off">')+'<p class="msg pfE" id="tpE" role="status"></p>');
   var gq=tpBtn(oq,'Ellenőrzés és folytatás',async function(){var E=oq.querySelector('#tpE');gq.disabled=true;try{var em=pfEmGet(P.cur)||(oq.querySelector('#tpEm').value||'').trim(),pp=pw||(oq.querySelector('#tpPwd').value||'');
-    if(!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(em))throw new Error('Adj meg érvényes e-mail címet.');if(!pp)throw new Error('Add meg a jelszót.');
-    E.textContent='Ellenőrzés...';await pfAuth(P.cur,pp,em);lsSet('szokartya-pfem-'+pfNk(P.cur),pfEk(em));lsSet('szokartya-pfpw-'+pfNk(P.cur),pp);oq.remove();pfMove();}
+    if(!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(em))throw new Error('Adj meg érvényes e-mail címet.');if(!pp)throw new Error('Add meg a kulcsot.');
+    E.textContent='Ellenőrzés...';if(!pw){var LL=await pfKeyLogin(P.cur,pp,em);pp=LL.p;}else await pfAuth(P.cur,pp,em);lsSet('szokartya-pfem-'+pfNk(P.cur),pfEk(em));lsSet('szokartya-pfpw-'+pfNk(P.cur),pp);oq.remove();pfMove();}
    catch(e){E.textContent='Nem sikerült: '+String(e&&e.message||e).slice(0,140);gq.disabled=false;}});
   tpBtn(oq,'Mégse',function(b,o){o.remove();});return;}
- var o=tpModal('tpask','Új telefon','<p>Felmentem a haladásodat és a beállításaidat a felhőbe, ellenőrzöm, majd elküldök egy rövid levelet a(z) <b>'+esc(pfEmGet(P.cur))+'</b> címre. Az új telefonon a profil nevével, az e-mail címmel és a jelszóval (vagy a helyreállító kulccsal) pár másodperc alatt visszakapod mindent.</p><p class="msg pfE" id="tpE" role="status">Mentés a felhőbe...</p>');
+ var o=tpModal('tpask','Új telefon','<p>Felmentem a haladásodat és a beállításaidat a felhőbe, ellenőrzöm, majd elküldök egy rövid levelet a(z) <b>'+esc(pfEmGet(P.cur))+'</b> címre. Az új telefonon a profil nevével, az e-mail címmel és a helyreállító kulccsal pár másodperc alatt visszakapod mindent.</p><p class="msg pfE" id="tpE" role="status">Mentés a felhőbe...</p>');
  try{await pfSync('új telefon',{manual:true});var dirty=lsGet('szokartya-pfd'),pr=lsGet('szokartya-pfres')||'';
   if(dirty||/várakozik|letiltva|nincs profil|hiba/.test(pr))throw new Error('A felhős mentés most nem sikerült ('+(pr||'nincs válasz')+'). Próbáld újra egy perc múlva.');
   var E=o.querySelector('#tpE');E.textContent='✓ A felhős mentés naprakész. Levél küldése...';var m=tpMail(P),sent=false,why='';
@@ -7596,8 +7567,8 @@ function welcomeLink(){var iv=lsGet('szokartya-inv')||'',dc=lsGet('szokartya-dc'
   if(pfGet()){lsSet('szokartya-inv','');lsSet('szokartya-dc','');return;}
   if(lsGet('szokartya-welcomed')===(iv||dc))return;
   var t='Szia! Én vagyok a Karmester, az app segítője. Hogy a haladásod ne vesszen el, és másik telefonon is elérd, először hozz létre egy saját profilt.\n\n'+
-  '1. Profil létrehozása: '+(iv?'a meghívó kódod már ki van töltve. Add meg a neved, ugyanazt az e-mail címet, amelyre a meghívót kaptad, és egy jelszót (legalább 10 karakter, betűvel és számmal).':'add meg a neved, az e-mail címed és egy jelszót (legalább 10 karakter, betűvel és számmal). A mai link csak ma és holnap reggelig érvényes.')+'\n'+
-  '2. Helyreállító kulcs: e-mailben kapod meg. Őrizd meg jól, mert ha elfelejted a jelszót, ezzel kapod vissza az adataidat.\n'+
+  '1. Profil létrehozása: '+(iv?'a meghívó kódod már ki van töltve. Add meg a neved, ugyanazt az e-mail címet, amelyre a meghívót kaptad, (jelszó nincs).':'add meg a neved és az e-mail címed (jelszó nincs). A mai link csak ma és holnap reggelig érvényes.')+'\n'+
+  '2. Helyreállító kulcs: e-mailben kapod meg. Őrizd meg jól: jelszó nincs, ezzel lépsz be minden új telefonon.\n'+
   '3. Telepítés: a Chrome menüjében (⋮) válaszd az „Alkalmazás telepítése” vagy a „Hozzáadás a kezdőképernyőhöz” pontot, így appként indul.\n'+
   '4. Mentés: a haladásod a telefonon magától mentődik. A felhőbe a „Mentés felhőbe” gombbal mentsd, naponta legfeljebb 3-szor, így más telefonról is eléred.\n'+
   '5. Hangok: wifin az app letölti a hangokat, hogy offline is szóljanak. Ha rákérdez, engedélyezd.';
@@ -7632,15 +7603,14 @@ function pfNew2(done,mode){
   if(mode==='closed'){kModal('pfclosed','Regisztráció lezárva','Új profilt most nem lehet létrehozni, a regisztráció le van zárva. Ha már van profilod, a „Meglévő profil betöltése” gombbal belephetsz.',[{t:'Rendben',fn:function(){}}]);return;}
   var need=mode!=='open',iv=lsGet('szokartya-inv')||'';
   var intro=need?'Új profilt csak meghívóval lehet létrehozni. Írd be az e-mailben kapott meghívó kódot (a meghívó linkre kattintva magától kitöltődik), és a meghívóban szereplő e-mail címet add meg. ':(lsGet('szokartya-dc')?'':'A regisztráció linkkel nyílik meg: kérj friss linket attól, aki ajánlotta az appot. ');
-  pfDlg('pfnew','Új profil',intro+'A haladásod és a beállításaid titkosítva mentődnek a felhőbe, így más telefonról is elérheted. Válassz nehezebb jelszót, de ne extrémet: legalább 10 karakter, betűvel és számmal vagy szóközzel. A regisztráció után e-mailben megkapod a helyreállító kulcsot is, azzal tudod visszaszerezni az adatod, ha elfelejted a jelszavad.',
-    PFURLF().concat(need?[{id:'i',ph:'Meghívó kód (XXXX-XXXX-XXXX-XXXX)',val:iv}]:[],[{id:'n',ph:'Profil neve'},{id:'e',ph:'E-mail cím',type:'email'},{id:'p',ph:'Jelszó',type:'password'},{id:'p2',ph:'Jelszó újra',type:'password'}]),'Profil létrehozása',
-    async function(v,E){pfCheckUrl(v);var n=v('n').trim(),em=v('e').trim(),p=v('p');
+  pfDlg('pfnew','Új profil',intro+'A haladásod és a beállításaid titkosítva mentődnek a felhőbe, így más telefonról is elérheted. Jelszó nincs: a profil neve, az e-mail címed és egy helyreállító kulcs kell a belépéshez. A kulcsot most kapod meg, és e-mailben is elküldjük. Írd fel vagy mentsd el jól.',
+    PFURLF().concat(need?[{id:'i',ph:'Meghívó kód (XXXX-XXXX-XXXX-XXXX)',val:iv}]:[],[{id:'n',ph:'Profil neve'},{id:'e',ph:'E-mail cím',type:'email'}]),'Profil létrehozása',
+    async function(v,E){pfCheckUrl(v);var n=v('n').trim(),em=v('e').trim();
       var ivc=need?String(v('i')||'').trim():'';if(need&&ivc.length<8)throw new Error('Add meg a meghívó kódot.');
       if(!n||n.length>40)throw new Error('A név 1-40 karakter legyen.');if(!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(em)||em.length>100)throw new Error('Adj meg érvényes e-mail címet.');
-      var s=pfStrong(p);if(s)throw new Error(s);if(p!==v('p2'))throw new Error('A két jelszó nem egyezik.');
       var P0=pfGet(),same=P0&&pfNk(P0.cur)===pfNk(n);
       if(P0&&P0.list.some(function(x){return pfNk(x)===pfNk(n);}))throw new Error('Ezen a telefonon már van ilyen nevű profil. Válassz másik nevet (például becenevet).');
-      var d=await pfPw(n,p,em),dkRaw=crypto.getRandomValues(new Uint8Array(32)),rec=pfRecGen(),rd=await pfRecD(d.fid,rec);
+      var rec=pfRecGen(),p=pfRecNorm(rec),d=await pfPw(n,p,em),dkRaw=crypto.getRandomValues(new Uint8Array(32)),rd=await pfRecD(d.fid,rec);
       var meta={wk_pw:hsB64(await pfAesEnc(d.kek,dkRaw)),wk_rec:hsB64(await pfAesEnc(rd.kek,dkRaw)),em:await pfEmEnc(em)};
       var dk=await crypto.subtle.importKey('raw',dkRaw,'AES-GCM',false,['encrypt']),mine=pfObj();mine.at=Date.now();
       var data=hsB64(await pfAesEnc(dk,await pfGz(pfEnc(JSON.stringify(mine)))));
@@ -7656,36 +7626,28 @@ async function pfAfterJoin(n,p,done){var P0=pfGet(),same=P0&&pfNk(P0.cur)===pfNk
   pfSetCur(n);await pfSync('betöltés',{join:true});if(done)done(true);}
 function pfLocalNameCheck(n,em){var P=pfGet();if(P&&P.list.some(function(x){return pfNk(x)===pfNk(n);})){var s=pfEk(pfEmGet(n));if(s&&s!==pfEk(em))throw new Error('Ezen a telefonon már van egy másik, ilyen nevű profil. Előbb azt töröld erről a telefonról.');}}
 function pfJoinFlags(n,r,em){var k=pfNk(n);if(r.v4){lsSet('szokartya-pfv-'+k,'4');lsSet('szokartya-pfem-'+k,pfEk(em));}else{lsSet('szokartya-pfv-'+k,'');if(em&&!lsGet('szokartya-pfem-'+k))lsSet('szokartya-pfem-'+k,pfEk(em));}}
-function pfJoin(done){
-  pfDlg('pfjoin','Meglévő profil betöltése','Add meg a profil nevét, az e-mail címét és a jelszavát. A haladásod letöltődik erre a telefonra.',PFURLF().concat([{id:'n',ph:'Profil neve'},{id:'e',ph:'E-mail cím',type:'email'},{id:'p',ph:'Jelszó',type:'password'}]),'Betöltés',
-    async function(v,E){pfCheckUrl(v);var n=v('n').trim(),p=v('p'),em=v('e').trim();if(!n||!p||!em)throw new Error('Add meg a nevet, az e-mail címet és a jelszót.');
-      pfLocalNameCheck(n,em);var r=await pfAuth(n,p,em);pfJoinFlags(n,r,em);await pfAfterJoin(n,p,done);},
-    [{t:'Elfelejtettem a jelszavam',fn:function(o,E){var n=o.querySelector('#pfjoin-n').value.trim(),em0=o.querySelector('#pfjoin-e')?o.querySelector('#pfjoin-e').value.trim():'';o.remove();pfRecover(n,done,em0);}}]);}
-function pfRecover(name,done,email0){
-  pfDlg('pfrec','Elfelejtett jelszó','Add meg a profil nevét, az e-mail címét, a regisztrációkor e-mailben kapott helyreállító kulcsot és egy új jelszót. A felhős adatod (haladás, megtanult szavak, beállítások) megmarad.',
-    PFURLF().concat([{id:'n',ph:'Profil neve',val:name||''},{id:'e',ph:'E-mail cím',type:'email',val:email0||''},{id:'k',ph:'Helyreállító kulcs (XXXX-XXXX-XXXX-XXXX)'},{id:'p',ph:'Új jelszó',type:'password'},{id:'p2',ph:'Új jelszó újra',type:'password'}]),'Helyreállítás',
-    async function(v){pfCheckUrl(v);var n=v('n').trim(),k=v('k'),p=v('p'),em=v('e').trim();if(!n||!em)throw new Error('Add meg a profil nevét és az e-mail címét.');pfLocalNameCheck(n,em);if(pfRecNorm(k).length<12)throw new Error('Add meg a helyreállító kulcsot.');
-      var s=pfStrong(p);if(s)throw new Error(s);if(p!==v('p2'))throw new Error('A két jelszó nem egyezik.');
-      var rs=await pfResolve(n,em),fid=rs.fid,meta=rs.meta;if(!meta.wk_rec)throw new Error('Ehhez a profilhoz nincs helyreállító kulcs.');
-      var rd=await pfRecD(fid,k),raw;try{raw=await pfAesDec(rd.kek,pfB64d(meta.wk_rec));}catch(e){throw new Error('Hibás helyreállító kulcs.');}
-      var nd=await pfPw(n,p,rs.v4?rs.em:'');await pfCall('/recover',{fid:fid,rcode:rd.rcode,newWcode:nd.wcode,wk_pw:hsB64(await pfAesEnc(nd.kek,raw))});
-      klog('profil','jelszó visszaállítva helyreállító kulccsal');pfJoinFlags(n,rs,em);await pfAfterJoin(n,p,done);});}
-function pfChange(){var P=pfGet();if(!P){return;}
-  pfDlg('pfchg','Jelszó módosítása','Add meg a régi és az új jelszót. A felhős adatod megmarad.',
-    [{id:'m',ph:'E-mail cím',type:'email'},{id:'o',ph:'Régi jelszó',type:'password'},{id:'p',ph:'Új jelszó',type:'password'},{id:'p2',ph:'Új jelszó újra',type:'password'}],'Módosítás',
-    async function(v){pfEmCheck(P.cur,v('m'));var p=v('p');var s=pfStrong(p);if(s)throw new Error(s);if(p!==v('p2'))throw new Error('A két jelszó nem egyezik.');
-      var od=await pfAuth(P.cur,v('o')),nd=await pfPw(P.cur,p);
-      await pfCall('/meta',{fid:od.fid,wcode:od.wcode,newWcode:nd.wcode,meta:{wk_pw:hsB64(await pfAesEnc(nd.kek,od.dk.raw))}});
-      lsSet('szokartya-pfpw-'+pfNk(P.cur),p);klog('profil','jelszó módosítva');if(window.pfUi)window.pfUi();});}
+async function pfKeyLogin(n,k,em){var p=pfRecNorm(k);if(p.length<12)throw new Error('Add meg a helyreállító kulcsot (XXXX-XXXX-XXXX-XXXX).');
+  var rs=await pfResolve(n,em);
+  try{var d0=await pfPw(n,p,rs.v4?rs.em:'');await pfDK(d0.kek,rs.meta);return {r:rs,p:p};}catch(e){}
+  var meta=rs.meta;if(!meta.wk_rec)throw new Error('Ehhez a profilhoz nincs helyreállító kulcs.');
+  var rd=await pfRecD(rs.fid,k),raw;try{raw=await pfAesDec(rd.kek,pfB64d(meta.wk_rec));}catch(e){throw new Error('Hibás helyreállító kulcs.');}
+  var nd=await pfPw(n,p,rs.v4?rs.em:'');await pfCall('/recover',{fid:rs.fid,rcode:rd.rcode,newWcode:nd.wcode,wk_pw:hsB64(await pfAesEnc(nd.kek,raw))});
+  klog('profil','belépés helyreállító kulccsal');return {r:rs,p:p};}
+function pfJoin(done,name,email0){
+  pfDlg('pfjoin','Meglévő profil betöltése','Add meg a profil nevét, az e-mail címét és a helyreállító kulcsot (XXXX-XXXX-XXXX-XXXX). A haladásod letöltődik erre a telefonra.',PFURLF().concat([{id:'n',ph:'Profil neve',val:name||''},{id:'e',ph:'E-mail cím',type:'email',val:email0||''},{id:'k',ph:'Helyreállító kulcs'}]),'Betöltés',
+    async function(v,E){pfCheckUrl(v);var n=v('n').trim(),em=v('e').trim(),k=v('k');if(!n||!em||!k)throw new Error('Add meg a nevet, az e-mail címet és a kulcsot.');
+      pfLocalNameCheck(n,em);var L=await pfKeyLogin(n,k,em);pfJoinFlags(n,L.r,em);await pfAfterJoin(n,L.p,done);});}
+function pfRecover(name,done,email0){pfJoin(done,name,email0);}
 function pfNewRec(){var P=pfGet();if(!P){return;}
-  pfDlg('pfnrec','Új helyreállító kulcs','Új kulcsot készítünk, a régi érvénytelen lesz. Add meg a profil e-mail címét és a jelszavad. A kulcsot e-mailben is elküldjük.',
-    [{id:'e',ph:'E-mail cím',type:'email'},{id:'p',ph:'Jelszó',type:'password'}],'Új kulcs készítése',
+  pfDlg('pfnrec','Új helyreállító kulcs','Új kulcsot készítünk, a régi érvénytelen lesz (a belépéshez ezentúl az új kulcs kell). Add meg a profil e-mail címét. Ha ezen a telefonon nincs elmentve a jelenlegi kulcs, azt is írd be. Az új kulcsot e-mailben is elküldjük.',
+    [{id:'e',ph:'E-mail cím',type:'email'},{id:'k',ph:'Jelenlegi kulcs (csak ha kéri)'}],'Új kulcs készítése',
     async function(v){var em=v('e').trim();pfEmCheck(P.cur,em);if(!em||!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(em))throw new Error('Add meg a profil e-mail címét.');
-      var od=await pfAuth(P.cur,v('p')),rec=pfRecGen(),rd=await pfRecD(od.fid,rec);
-      var r=await pfCall('/meta',{fid:od.fid,wcode:od.wcode,meta:{wk_pw:od.meta.wk_pw,wk_rec:hsB64(await pfAesEnc(rd.kek,od.dk.raw)),em:em?await pfEmEnc(em):undefined},newRcode:rd.rcode,email:em,rec:rec});
-      if(em)lsSet('szokartya-pfem-'+pfNk(P.cur),em);klog('profil','új helyreállító kulcs'+(r&&r.mail?', e-mail elküldve':''));await pfKeyWait(rec,'Az új helyreállító kulcsod');});}
-function pfRelogin(){var P=pfGet();if(!P)return;pfDlg('pfre','Jelszó megadása','A(z) "'+P.cur+'" profil jelszava megváltozott vagy hibás. Add meg a jelenlegi jelszót.',[{id:'m',ph:'E-mail cím',type:'email'},{id:'p',ph:'Jelszó',type:'password'}],'Mentés',
-  async function(v){pfEmCheck(P.cur,v('m'));var pw=v('p');if(!pw)throw new Error('Add meg a jelszót.');await pfAuth(P.cur,pw);lsSet('szokartya-pfpw-'+pfNk(P.cur),pw);klog('profil','új jelszó elmentve a telefonon');pfSync('új jelszó').catch(function(){});});}
+      var cp=lsGet('szokartya-pfpw-'+pfNk(P.cur));if(v('k').trim()){var L=await pfKeyLogin(P.cur,v('k'),em);cp=L.p;}if(!cp)throw new Error('Írd be a jelenlegi kulcsot.');
+      var od=await pfAuth(P.cur,cp,em),rec=pfRecGen(),np=pfRecNorm(rec),rd=await pfRecD(od.fid,rec),nd=await pfPw(P.cur,np,od.v4?od.em:'');
+      var raw=od.dk.raw,r=await pfCall('/meta',{fid:od.fid,wcode:od.wcode,newWcode:nd.wcode,meta:{wk_pw:hsB64(await pfAesEnc(nd.kek,raw)),wk_rec:hsB64(await pfAesEnc(rd.kek,raw)),em:await pfEmEnc(em)},newRcode:rd.rcode,email:em,rec:rec});
+      lsSet('szokartya-pfem-'+pfNk(P.cur),pfEk(em));lsSet('szokartya-pfpw-'+pfNk(P.cur),np);klog('profil','új helyreállító kulcs'+(r&&r.mail?', e-mail elküldve':''));await pfKeyWait(rec,'Az új helyreállító kulcsod');});}
+function pfRelogin(){var P=pfGet();if(!P)return;pfDlg('pfre','Helyreállító kulcs megadása','A(z) "'+P.cur+'" profil kulcsa nincs meg ezen a telefonon, vagy már nem érvényes. Add meg az e-mail címedet és a helyreállító kulcsot.',[{id:'m',ph:'E-mail cím',type:'email'},{id:'p',ph:'Helyreállító kulcs'}],'Mentés',
+  async function(v){pfEmCheck(P.cur,v('m'));var k=v('p');if(!k)throw new Error('Add meg a kulcsot.');var L=await pfKeyLogin(P.cur,k,v('m').trim());lsSet('szokartya-pfem-'+pfNk(P.cur),pfEk(v('m')));lsSet('szokartya-pfpw-'+pfNk(P.cur),L.p);klog('profil','kulcs elmentve a telefonon');pfSync('új kulcs').catch(function(){});});}
 
 function pfWipeAll(){window.PFWIPE=true;try{localStorage.clear();}catch(e){}try{sessionStorage.clear();}catch(e){}
   var P=[];
@@ -7731,16 +7693,14 @@ async function kNews(){var P=pfGet();if(!P)return;var fid=await pfFid(P.cur);if(
 function pfFirst(){if(pfGet()||lsGet('szokartya-pfsnz')===kDay())return;if(document.querySelector('.rw')){setTimeout(pfFirst,4000);return;}
   kModal('pfask','Profil létrehozása','Hozz létre profilt, hogy a haladásod, a megtanult szavaid és a beállításaid titkosítva mentődjenek a felhőbe, és bármelyik telefonról elérd őket. Később is megteheted a Beállításokban.',[{t:'Új profil',fn:function(){pfNew(function(){});}},{t:'Meglévő profil betöltése',fn:function(){pfJoin(function(){});}},{t:'Később',fn:function(){lsSet('szokartya-pfsnz',kDay());}}]);}
 (function(){function init(){var b=document.getElementById('pfBox');if(!b)return;var st=document.getElementById('pfSt'),ui0=document.getElementById('pfUrl');var pdu=document.getElementById('pfDefUrl');if(pdu)pdu.textContent=PFDEF;
-  function ui(){var P=pfGet(),ok=parseInt(lsGet('szokartya-pfok')||'0',10);st.textContent=P?('Profil: '+P.cur+'. Utolsó feltöltés: '+(ok?new Date(ok).toLocaleString('hu-HU'):'még nem volt')+'. Állapot: '+(lsGet('szokartya-pfres')||'-')+'.'+(P.list.length>1?' A telefonon lévő profilok: '+P.list.join(', ')+'.':'')):'Nincs profil. A haladásod csak ezen a telefonon van.';if(ui0&&document.activeElement!==ui0)ui0.value=lsGet(PFW)||'';}
+  function ui(){var P=pfGet(),ok=parseInt(lsGet('szokartya-pfok')||'0',10);st.innerHTML=P?('Profil: <b>'+esc(P.cur)+(pfEmGet(P.cur)?' · '+esc(pfEmGet(P.cur)):'')+'</b>. Utolsó feltöltés: '+(ok?new Date(ok).toLocaleString('hu-HU'):'még nem volt')+'. Állapot: '+(lsGet('szokartya-pfres')||'-')+'.'+(P.list.length>1?' A telefonon lévő profilok: '+esc(P.list.join(', '))+'.':'')):'Nincs profil. A haladásod csak ezen a telefonon van.';if(ui0&&document.activeElement!==ui0)ui0.value=lsGet(PFW)||'';}
   window.pfUi=ui;ui();
   ui0.addEventListener('change',function(){lsSet(PFW,ui0.value.trim());st.textContent=ui0.value.trim()?'A szerver címe elmentve.':'A szerver címe törölve, az alapszerver él.';});
   document.getElementById('pfNew').addEventListener('click',function(){pfNew(ui);});
   document.getElementById('pfJoin').addEventListener('click',function(){pfJoin(ui);});
   document.getElementById('pfShare').addEventListener('click',pfShareLink);gateShow();
   document.getElementById('pfMove').addEventListener('click',function(){pfMove();});
-  document.getElementById('pfRecv').addEventListener('click',function(){pfRecover('',ui);});
   document.getElementById('pfNow').addEventListener('click',function(){if(!pfGet()){st.textContent='Előbb hozz létre profilt.';return;}st.textContent='Szinkron...';pfSync('kézi').then(ui,function(e){ui();});});
-  document.getElementById('pfPwd').addEventListener('click',function(){if(!pfGet()){st.textContent='Előbb hozz létre profilt.';return;}pfChange();});
   document.getElementById('pfRec').addEventListener('click',function(){if(!pfGet()){st.textContent='Előbb hozz létre profilt.';return;}pfNewRec();});
   document.getElementById('pfMsg').addEventListener('click',function(){pfFeedback('');});
   document.getElementById('pfWipe').addEventListener('click',pfWipe);
